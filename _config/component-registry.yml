@@ -1,0 +1,14 @@
+---
+Name: htmleditor-tinymce-component-registry
+---
+SilverStripe\Admin\ComponentRegistry:
+  SilverStripe\Forms\HTMLEditor\HTMLEditorField:
+    component: 'silverstripe/htmleditor-tinymce:client/dist/esm/HtmlEditorField.js'
+    exact: true
+---
+Name: htmleditor-tinymce-user-interface
+---
+SilverStripe\Admin\UserInterface:
+  modules:
+    htmleditor-tinymce:
+      css: 'silverstripe/htmleditor-tinymce:client/dist/esm/HtmlEditorField.css'

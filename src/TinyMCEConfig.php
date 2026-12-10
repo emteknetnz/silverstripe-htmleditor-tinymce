@@ -6,6 +6,7 @@ use Exception;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
+use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Injector\Injector;
 use SilverStripe\Core\Manifest\ModuleResource;
 use SilverStripe\Core\Manifest\ModuleResourceLoader;
@@ -24,6 +25,8 @@ use SilverStripe\View\ThemeResourceLoader;
  */
 class TinyMCEConfig extends HTMLEditorConfig implements i18nEntityProvider
 {
+    use Extensible;
+
     /**
      * Map of locales to tinymce's supported languages
      *
@@ -1037,7 +1040,36 @@ class TinyMCEConfig extends HTMLEditorConfig implements i18nEntityProvider
     {
         $data = parent::getConfigSchemaData();
         $data['editorjs'] = $this->getScriptURL();
+        $data['linkMenu'] = $this->getLinkMenu();
         return $data;
+    }
+
+    /**
+     * The kinds of link the editor offers: name, title and the API name of the record-less form for each
+     *
+     * @return array<int, array{name: string, title: string, form: string}>
+     */
+    public function getLinkMenu(): array
+    {
+        $items = [
+            [
+                'name' => 'internal',
+                'title' => _t(__CLASS__ . '.LINK_INTERNAL', 'Page on this site'),
+                'form' => 'editor-internal-link',
+            ],
+            [
+                'name' => 'external',
+                'title' => _t(__CLASS__ . '.LINK_EXTERNAL', 'Link to external URL'),
+                'form' => 'editor-external-link',
+            ],
+            [
+                'name' => 'email',
+                'title' => _t(__CLASS__ . '.LINK_EMAIL', 'Link to email address'),
+                'form' => 'editor-email-link',
+            ],
+        ];
+        $this->extend('updateLinkMenu', $items);
+        return $items;
     }
 
     /**
