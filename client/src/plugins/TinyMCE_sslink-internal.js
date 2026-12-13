@@ -14,17 +14,15 @@ const commandName = 'sslinkinternal';
 const plugin = {
   init(editor) {
     // Add "Page on this site" to link menu for this editor
-    TinyMCEActionRegistrar
-      .addAction(
-        'sslink',
-        {
-          text: i18n._t('TinyMCE.LINKLABEL_PAGE', 'Page on this site'),
-          onAction: (activeEditor) => activeEditor.execCommand(commandName),
-          priority: 90,
-        },
-        editor.getParam('editorIdentifier'),
-      )
-      .addCommandWithUrlTest(commandName, /^\[sitetree_link.+]$/);
+    TinyMCEActionRegistrar.addAction(
+      'sslink',
+      {
+        text: i18n._t('TinyMCE.LINKLABEL_PAGE', 'Page on this site'),
+        onAction: (activeEditor) => activeEditor.execCommand(commandName),
+        priority: 90,
+      },
+      editor.getParam('editorIdentifier'),
+    ).addCommandWithUrlTest(commandName, /^\[sitetree_link.+]$/);
 
     // Add a command that corresponds with the above menu item
     editor.addCommand(commandName, () => {
@@ -38,7 +36,9 @@ const plugin = {
 const modalId = 'insert-link__dialog-wrapper--internal';
 const sectionConfigKey = 'SilverStripe\\Admin\\LeftAndMain';
 const formName = 'editorInternalLink';
-const InsertLinkInternalModal = provideInjector(createInsertLinkModal(sectionConfigKey, formName));
+const InsertLinkInternalModal = provideInjector(
+  createInsertLinkModal(sectionConfigKey, formName),
+);
 
 jQuery.entwine('ss', ($) => {
   $('textarea.htmleditor').entwine({
@@ -88,7 +88,7 @@ jQuery.entwine('ss', ($) => {
             identifier="Admin.InsertLinkInternalModal"
             requireLinkText={requireLinkText}
           />
-        </Provider>
+        </Provider>,
       );
     },
 
@@ -97,10 +97,13 @@ jQuery.entwine('ss', ($) => {
      * @return {Object}
      */
     buildAttributes(data) {
-      const shortcode = ShortcodeSerialiser.serialise({
-        name: 'sitetree_link',
-        properties: { id: data.PageID },
-      }, true);
+      const shortcode = ShortcodeSerialiser.serialise(
+        {
+          name: 'sitetree_link',
+          properties: { id: data.PageID },
+        },
+        true,
+      );
 
       // Add anchor
       const anchor = data.Anchor && data.Anchor.length ? `#${data.Anchor}` : '';
@@ -124,13 +127,19 @@ jQuery.entwine('ss', ($) => {
       }
 
       // check if page is safe
-      const shortcode = ShortcodeSerialiser.match('sitetree_link', false, hrefParts[0]);
+      const shortcode = ShortcodeSerialiser.match(
+        'sitetree_link',
+        false,
+        hrefParts[0],
+      );
       if (!shortcode) {
         return {};
       }
 
       return {
-        PageID: shortcode.properties.id ? parseInt(shortcode.properties.id, 10) : 0,
+        PageID: shortcode.properties.id
+          ? parseInt(shortcode.properties.id, 10)
+          : 0,
         Anchor: hrefParts[1] || '',
         Description: node.attr('title'),
         TargetBlank: !!node.attr('target'),

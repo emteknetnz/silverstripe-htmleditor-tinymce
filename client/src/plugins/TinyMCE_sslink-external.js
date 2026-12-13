@@ -10,11 +10,15 @@ import { loadComponent } from 'lib/Injector';
 const plugin = {
   init(editor) {
     // Add "Link to external url" to link menu for this editor
-    TinyMCEActionRegistrar.addAction('sslink', {
-      text: i18n._t('TinyMCE.LINKLABEL_EXTERNALURL', 'Link to external URL'),
-      onAction: (editorInst) => editorInst.execCommand('sslinkexternal'),
-      priority: 70,
-    }, editor.getParam('editorIdentifier'));
+    TinyMCEActionRegistrar.addAction(
+      'sslink',
+      {
+        text: i18n._t('TinyMCE.LINKLABEL_EXTERNALURL', 'Link to external URL'),
+        onAction: (editorInst) => editorInst.execCommand('sslinkexternal'),
+        priority: 70,
+      },
+      editor.getParam('editorIdentifier'),
+    );
 
     // Add a command that corresponds with the above menu item
     editor.addCommand('sslinkexternal', () => {
@@ -28,7 +32,9 @@ const plugin = {
 const modalId = 'insert-link__dialog-wrapper--external';
 const sectionConfigKey = 'SilverStripe\\Admin\\LeftAndMain';
 const formName = 'EditorExternalLink';
-const InsertLinkExternalModal = loadComponent(createInsertLinkModal(sectionConfigKey, formName));
+const InsertLinkExternalModal = loadComponent(
+  createInsertLinkModal(sectionConfigKey, formName),
+);
 
 jQuery.entwine('ss', ($) => {
   $('textarea.htmleditor').entwine({
@@ -75,7 +81,7 @@ jQuery.entwine('ss', ($) => {
           fileAttributes={attrs}
           identifier="Admin.InsertLinkExternalModal"
           requireLinkText={requireLinkText}
-        />
+        />,
       );
     },
 

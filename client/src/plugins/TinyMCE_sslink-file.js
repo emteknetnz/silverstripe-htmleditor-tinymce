@@ -22,7 +22,7 @@ const plugin = {
         text: i18n._t('TinyMCE.LINKLABEL_FILE', 'Link to a file'),
         // eslint-disable-next-line no-console
         onAction: (activeEditor) => activeEditor.execCommand(commandName),
-        priority: 80
+        priority: 80,
       },
       editor.getParam('editorIdentifier'),
     ).addCommandWithUrlTest(commandName, /^\[file_link/);
@@ -94,7 +94,7 @@ jQuery.entwine('ss', ($) => {
           className="insert-link__dialog-wrapper--internal"
           fileAttributes={attrs}
           requireLinkText={requireLinkText}
-        />
+        />,
       );
     },
 
@@ -103,10 +103,13 @@ jQuery.entwine('ss', ($) => {
      * @return {Object}
      */
     buildAttributes(data) {
-      const shortcode = ShortcodeSerialiser.serialise({
-        name: 'file_link',
-        properties: { id: data.ID },
-      }, true);
+      const shortcode = ShortcodeSerialiser.serialise(
+        {
+          name: 'file_link',
+          properties: { id: data.ID },
+        },
+        true,
+      );
 
       // Add anchor
       const anchor = data.Anchor && data.Anchor.length ? `#${data.Anchor}` : '';
@@ -146,7 +149,11 @@ jQuery.entwine('ss', ($) => {
       }
 
       // check if file is safe
-      const shortcode = ShortcodeSerialiser.match('file_link', false, hrefParts[0]);
+      const shortcode = ShortcodeSerialiser.match(
+        'file_link',
+        false,
+        hrefParts[0],
+      );
       if (!shortcode) {
         return {};
       }

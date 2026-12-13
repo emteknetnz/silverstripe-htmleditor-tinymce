@@ -7,48 +7,12 @@
   "engines": {
     "node": ">=24"
   },
-  "scripts": {
-    "build": "yarn && yarn lint && yarn test && rm -rf client/dist && NODE_ENV=production webpack --mode production --bail --progress",
-    "dev": "NODE_ENV=development webpack --progress",
-    "watch": "NODE_ENV=development webpack --watch --progress",
-    "test": "jest",
-    "lint": "eslint client/src && stylelint client/src"
-  },
   "dependencies": {
     "@silverstripe/admin": "workspace:*",
-    "core-js": "^3.26.0",
-    "events-polyfill": "^2.1.2",
     "lodash.escaperegexp": "^4.1.2",
-    "prop-types": "^15.8.1",
-    "react-load-script": "^0.0.6",
-    "tinymce": "^6.2.0"
+    "react-load-script": "^0.0.6"
   },
   "browserslist": [
     "defaults"
-  ],
-  "jest": {
-    "testEnvironment": "jsdom",
-    "roots": [
-      "client/src"
-    ],
-    "modulePaths": [
-      "client/src",
-      "../admin/client/src",
-      "../admin/node_modules",
-      "vendor/silverstripe/admin/client/src",
-      "vendor/silverstripe/admin/node_modules"
-    ],
-    "testMatch": [
-      "**/tests/**/*-test.js?(x)"
-    ],
-    "transform": {
-      ".*": "babel-jest"
-    }
-  },
-  "babel": {
-    "presets": [
-      "@babel/preset-env",
-      "@babel/preset-react"
-    ]
-  }
+  ]
 }

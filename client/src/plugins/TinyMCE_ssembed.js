@@ -3,7 +3,9 @@ import jQuery from 'jquery';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { loadComponent } from 'lib/Injector';
-import ShortcodeSerialiser, { sanitiseShortCodeProperties } from 'lib/ShortcodeSerialiser';
+import ShortcodeSerialiser, {
+  sanitiseShortCodeProperties,
+} from 'lib/ShortcodeSerialiser';
 // eslint-disable-next-line import/no-unresolved -- webpack external from silverstripe/asset-admin
 import InsertEmbedModal from 'components/InsertEmbedModal/InsertEmbedModal';
 import i18n from 'i18n';
@@ -18,7 +20,10 @@ const filter = 'div[data-shortcode="embed"]';
 (() => {
   const ssembed = {
     init: (editor) => {
-      const insertTitle = i18n._t('TinyMCE.INSERT_VIA_URL', 'Insert media via URL');
+      const insertTitle = i18n._t(
+        'TinyMCE.INSERT_VIA_URL',
+        'Insert media via URL',
+      );
       const editTitle = i18n._t('TinyMCE.EDIT_MEDIA', 'Edit media');
       const deleteTitle = i18n._t('TinyMCE.DELETE_MEDIA', 'Delete media');
       const contextTitle = i18n._t('TinyMCE.MEDIA', 'Media');
@@ -33,13 +38,16 @@ const filter = 'div[data-shortcode="embed"]';
         // selecting the div correctly
         if (editor.dom.is(node, filter)) {
           node.remove();
-        // selecting the image inside the div
+          // selecting the image inside the div
         } else if (editor.dom.is(node.parentNode, filter)) {
           node.parentNode.remove();
-        // anything else
+          // anything else
         } else {
           // eslint-disable-next-line no-console
-          console.error({ error: 'Unexpected selection - expected embed', selectedNode: node });
+          console.error({
+            error: 'Unexpected selection - expected embed',
+            selectedNode: node,
+          });
         }
       });
 
@@ -48,7 +56,7 @@ const filter = 'div[data-shortcode="embed"]';
         tooltip: insertTitle,
         icon: 'embed',
         onAction: () => editor.execCommand('ssembed'),
-        stateSelector: filter
+        stateSelector: filter,
       });
 
       // Right click context menu item
@@ -76,7 +84,7 @@ const filter = 'div[data-shortcode="embed"]';
         predicate: (node) => editor.dom.is(node, filter),
         position: 'node',
         scope: 'node',
-        items: 'alignleft aligncenter alignright | ssembededit ssembeddelete'
+        items: 'alignleft aligncenter alignright | ssembededit ssembeddelete',
       });
 
       // Replace the tinymce default media commands with the ssembed command
@@ -94,41 +102,39 @@ const filter = 'div[data-shortcode="embed"]';
         const content = jQuery(`<div>${o.content}</div>`);
 
         // Transform [embed] shortcodes
-        content
-          .find(filter)
-          .each(function replaceWithShortCode() {
-            // Note: embed <div> contains placeholder <img>, and potentially caption <p>
-            const embed = jQuery(this);
-            // If placeholder has been removed, remove data-* properties and
-            // convert to non-shortcode div
-            const placeholder = embed.find('img.placeholder');
-            if (placeholder.length === 0) {
-              embed.removeAttr('data-url');
-              embed.removeAttr('data-shortcode');
-              return;
-            }
+        content.find(filter).each(function replaceWithShortCode() {
+          // Note: embed <div> contains placeholder <img>, and potentially caption <p>
+          const embed = jQuery(this);
+          // If placeholder has been removed, remove data-* properties and
+          // convert to non-shortcode div
+          const placeholder = embed.find('img.placeholder');
+          if (placeholder.length === 0) {
+            embed.removeAttr('data-url');
+            embed.removeAttr('data-shortcode');
+            return;
+          }
 
-            // Find nested element data
-            const caption = embed.find('.caption').text();
-            const width = parseInt(placeholder.attr('width'), 10);
-            const height = parseInt(placeholder.attr('height'), 10);
-            const url = embed.data('url');
-            const properties = sanitiseShortCodeProperties({
-              url,
-              thumbnail: placeholder.prop('src'),
-              class: embed.prop('class'),
-              width: isNaN(width) ? null : width,
-              height: isNaN(height) ? null : height,
-              caption,
-            });
-            const shortCode = ShortcodeSerialiser.serialise({
-              name: 'embed',
-              properties,
-              wrapped: true,
-              content: properties.url
-            });
-            embed.replaceWith(shortCode);
+          // Find nested element data
+          const caption = embed.find('.caption').text();
+          const width = parseInt(placeholder.attr('width'), 10);
+          const height = parseInt(placeholder.attr('height'), 10);
+          const url = embed.data('url');
+          const properties = sanitiseShortCodeProperties({
+            url,
+            thumbnail: placeholder.prop('src'),
+            class: embed.prop('class'),
+            width: isNaN(width) ? null : width,
+            height: isNaN(height) ? null : height,
+            caption,
           });
+          const shortCode = ShortcodeSerialiser.serialise({
+            name: 'embed',
+            properties,
+            wrapped: true,
+            content: properties.url,
+          });
+          embed.replaceWith(shortCode);
+        });
 
         // eslint-disable-next-line no-param-reassign
         o.content = content.html();
@@ -172,7 +178,10 @@ const filter = 'div[data-shortcode="embed"]';
           }
 
           // Inject into code
-          content = content.replace(match.original, (jQuery('<div/>').append(base).html()));
+          content = content.replace(
+            match.original,
+            jQuery('<div/>').append(base).html(),
+          );
 
           // Search for next match
           match = ShortcodeSerialiser.match('embed', true, content);
@@ -189,7 +198,7 @@ const filter = 'div[data-shortcode="embed"]';
             name: 'Silverstripe Embed',
             url: 'https://docs.silverstripe.org/en/4/developer_guides/forms/field_types/htmleditorfield',
           };
-        }
+        },
       };
     },
   };
@@ -258,7 +267,7 @@ jQuery.entwine('ss', ($) => {
           bodyClassName="modal__dialog"
           className="insert-embed-react__dialog-wrapper"
           fileAttributes={attrs}
-        />
+        />,
       );
       this.setReactRoot(root);
     },
@@ -333,20 +342,12 @@ jQuery.entwine('ss', ($) => {
      * Calculate placement from css class
      */
     findPosition(cssClass) {
-      const alignments = [
-        'leftAlone',
-        'center',
-        'rightAlone',
-        'left',
-        'right',
-      ];
+      const alignments = ['leftAlone', 'center', 'rightAlone', 'left', 'right'];
       if (typeof cssClass !== 'string') {
         return '';
       }
       const classes = cssClass.split(' ');
-      return alignments.find((alignment) => (
-        classes.indexOf(alignment) > -1
-      ));
+      return alignments.find((alignment) => classes.indexOf(alignment) > -1);
     },
 
     insertRemote() {
@@ -415,7 +416,9 @@ jQuery.entwine('ss', ($) => {
       } else {
         // Otherwise insert the whole HTML content
         editor.repaint();
-        editor.insertContent($('<div />').append(base.clone()).html(), { skip_undo: 1 });
+        editor.insertContent($('<div />').append(base.clone()).html(), {
+          skip_undo: 1,
+        });
       }
 
       editor.addUndo();

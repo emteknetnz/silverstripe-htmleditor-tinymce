@@ -6,3 +6,6 @@
 yarn-error.log
 composer.lock
 /.yarn/
+/client/dist/
+.eslintcache
+.stylelintcache

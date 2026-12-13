@@ -20,8 +20,8 @@ function presetButton(editor, preset) {
     editor.formatter.register(formatName, {
       selector: 'img',
       attributes: {
-        width: width ? width.toString() : ''
-      }
+        width: width ? width.toString() : '',
+      },
     });
   });
 
@@ -77,7 +77,9 @@ function presetButton(editor, preset) {
     // Get a reference to the button
     const button = event.target;
 
-    const onFormatChanged = () => { button.active(formatMatches()); };
+    const onFormatChanged = () => {
+      button.active(formatMatches());
+    };
 
     // Set the disabled status of the button ... first check needs to be triggered manually.
     editor.on('NodeChange', () => {
@@ -128,7 +130,7 @@ function presetButton(editor, preset) {
   editor.ui.registry.addButton(formatName, {
     text,
     onAction,
-    onPostRender
+    onPostRender,
   });
 
   return formatName;
@@ -141,5 +143,5 @@ function presetButton(editor, preset) {
  * @return {string[]}
  */
 export function imageSizePresetButtons(editor, sizePresets) {
-  return sizePresets.map(preset => presetButton(editor, preset));
+  return sizePresets.map((preset) => presetButton(editor, preset));
 }

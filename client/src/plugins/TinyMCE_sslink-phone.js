@@ -34,7 +34,9 @@ const plugin = {
 const modalId = 'insert-link__dialog-wrapper--tel';
 const sectionConfigKey = 'SilverStripe\\Admin\\LeftAndMain';
 const formName = 'EditorPhoneLink';
-const InsertLinkPhoneModal = loadComponent(createInsertLinkModal(sectionConfigKey, formName));
+const InsertLinkPhoneModal = loadComponent(
+  createInsertLinkModal(sectionConfigKey, formName),
+);
 
 jQuery.entwine('ss', ($) => {
   $('textarea.htmleditor').entwine({
@@ -81,7 +83,7 @@ jQuery.entwine('ss', ($) => {
           fileAttributes={attrs}
           identifier="Admin.InsertLinkPhoneModal"
           requireLinkText={requireLinkText}
-        />
+        />,
       );
     },
 

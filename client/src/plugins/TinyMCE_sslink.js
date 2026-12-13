@@ -13,36 +13,45 @@ const plugin = {
   init(editor) {
     function getActions() {
       // Fetch the actions whenever the fetch function is called.
-      return TinyMCEActionRegistrar.getSortedActions('sslink', editor.getParam('editorIdentifier'), true)
-        .map(action => Object.assign(
-          {},
-          action,
-          { onAction: () => action.onAction(editor) }
-        ));
+      return TinyMCEActionRegistrar.getSortedActions(
+        'sslink',
+        editor.getParam('editorIdentifier'),
+        true,
+      ).map((action) =>
+        Object.assign({}, action, { onAction: () => action.onAction(editor) }),
+      );
     }
 
-    const metaKey = navigator.platform.toUpperCase().includes('MAC') ? '⌘' : 'Ctrl';
+    const metaKey = navigator.platform.toUpperCase().includes('MAC')
+      ? '⌘'
+      : 'Ctrl';
     const title = i18n._t('TinyMCE.INSERT_LINK', 'Insert link');
     const titleWithShortcut = i18n.inject(
       i18n._t('TinyMCE.INSERT_LINK_WITH_SHORTCUT', 'Insert link {shortcut}'),
-      { shortcut: `[${metaKey}+K]` }
+      { shortcut: `[${metaKey}+K]` },
     );
 
     // Keyboard shortcut
     editor.addShortcut('Meta+k', 'Open link menu', () => {
-      jQuery(`[aria-label^=\"${title}\"] > button`, editor.container).first().click();
+      jQuery(`[aria-label^=\"${title}\"] > button`, editor.container)
+        .first()
+        .click();
     });
 
     // Callback for opening the edit link dialog form
     function openLinkDialog() {
       // Find "a" node (we might have clicked on a child element e.g. "span")
-      const linkNode = jQuery(tinymce.activeEditor.selection.getNode()).closest('a');
+      const linkNode = jQuery(tinymce.activeEditor.selection.getNode()).closest(
+        'a',
+      );
       tinymce.activeEditor.selection.select(linkNode[0]);
       const node = tinymce.activeEditor.selection.getNode();
       const href = node.getAttribute('href');
 
       if (href) {
-        editor.execCommand(TinyMCEActionRegistrar.getEditorCommandFromUrl(href));
+        editor.execCommand(
+          TinyMCEActionRegistrar.getEditorCommandFromUrl(href),
+        );
       }
     }
 
@@ -83,7 +92,7 @@ const plugin = {
           name: 'Silverstripe Link',
           url: 'https://docs.silverstripe.org/en/4/developer_guides/forms/field_types/htmleditorfield',
         };
-      }
+      },
     };
   },
 
@@ -96,11 +105,11 @@ const plugin = {
     // calculate a value for 'isCollapsed'
     const node = editor.selection.getNode();
     // IE11 normalize() compatibility is unknown
-    if (node && (typeof node.normalize !== 'undefined')) {
+    if (node && typeof node.normalize !== 'undefined') {
       node.normalize();
     }
     return result;
-  }
+  },
 };
 
 jQuery.entwine('ss', ($) => {
@@ -184,8 +193,13 @@ jQuery.entwine('ss', ($) => {
       }
 
       // Check if there is a single selected node which can be wrapped in a link.
-      if (this.checkNodeMatches(node, selection.getSel().focusNode) && this.checkNodeMatches(node, selection.getSel().anchorNode)) {
-        const parsed = tinymce.activeEditor.dom.createFragment(`<a>${node.outerHTML}</a>`);
+      if (
+        this.checkNodeMatches(node, selection.getSel().focusNode) &&
+        this.checkNodeMatches(node, selection.getSel().anchorNode)
+      ) {
+        const parsed = tinymce.activeEditor.dom.createFragment(
+          `<a>${node.outerHTML}</a>`,
+        );
         if (parsed.childNodes.length === 1) {
           return true;
         }

@@ -8,7 +8,7 @@ const ss = typeof window.ss !== 'undefined' ? window.ss : {};
 /**
  * See admin/client/src/legacy/HtmlEditorField.js
  */
-ss.editorWrappers.tinyMCE = (function () {
+ss.editorWrappers.tinyMCE = function () {
   // ID of editor this is assigned to
   let editorID;
 
@@ -60,7 +60,8 @@ ss.editorWrappers.tinyMCE = (function () {
       }
       if (event.target && event.target.iframeElement) {
         event.target.iframeElement.height = height !== '' ? 'auto' : height;
-        const parentDiv = event.target.iframeElement.closest('.tox-sidebar-wrap');
+        const parentDiv =
+          event.target.iframeElement.closest('.tox-sidebar-wrap');
         if (parentDiv) {
           parentDiv.style.height = height;
         }
@@ -120,7 +121,9 @@ ss.editorWrappers.tinyMCE = (function () {
       // Update change detection
       if (!options.silent) {
         jQuery(instance.getElement()).trigger('change');
-        instance.getElement().dispatchEvent(new Event('input', { bubbles: true }));
+        instance
+          .getElement()
+          .dispatchEvent(new Event('input', { bubbles: true }));
       }
     },
 
@@ -155,7 +158,7 @@ ss.editorWrappers.tinyMCE = (function () {
         const panel = e.target;
 
         // If this is the first scroll event or the first one after 500ms
-        if (!timeLastScrolled || ((new Date() - timeLastScrolled) / 100) > 500) {
+        if (!timeLastScrolled || (new Date() - timeLastScrolled) / 100 > 500) {
           // Get the starting scroll position
           initialOffset = jQuery(panel).scrollTop();
           jQuery('.mce-floatpanel').css('opacity', '0');
@@ -165,7 +168,10 @@ ss.editorWrappers.tinyMCE = (function () {
         }
         timeLastScrolled = new Date();
         // Set a function to trigger if no scrolling occurs within 500ms
-        showAfterScrollFunc = window.setTimeout(() => showAfterScroll(panel, initialOffset), 500);
+        showAfterScrollFunc = window.setTimeout(
+          () => showAfterScroll(panel, initialOffset),
+          500,
+        );
       }
 
       const config = this.getConfig();
@@ -179,7 +185,9 @@ ss.editorWrappers.tinyMCE = (function () {
       // Bind the floatpanel hide and reposition listener to the closest scrollable panel
       tinymce.init(config).then((editors) => {
         if (editors.length > 0 && editors[0].container) {
-          const scrollPanel = jQuery(editors[0].container).closest('.panel--scrollable');
+          const scrollPanel = jQuery(editors[0].container).closest(
+            '.panel--scrollable',
+          );
           scrollPanel.on('scroll', (e) => hideOnScroll(e));
         }
       });
@@ -203,7 +211,10 @@ ss.editorWrappers.tinyMCE = (function () {
      * Prepare a value for use in the change tracker
      */
     prepValueForChangeTracker(value) {
-      const config = jQuery.extend({ forced_root_block: 'p' }, this.getRawConfig());
+      const config = jQuery.extend(
+        { forced_root_block: 'p' },
+        this.getRawConfig(),
+      );
       const serializer = tinymce.html.Serializer(config);
       const parser = tinymce.html.DomParser(config);
       return serializer.serialize(parser.parse(value));
@@ -233,15 +244,17 @@ ss.editorWrappers.tinyMCE = (function () {
       const rng = new Range();
       let matched = false;
 
-      jQuery(doc).find(cssSelector).each(function () {
-        if (matched) {
-          return;
-        }
-        rng.selectNode(this);
-        sel.removeAllRanges();
-        sel.addRange(rng);
-        matched = true;
-      });
+      jQuery(doc)
+        .find(cssSelector)
+        .each(function () {
+          if (matched) {
+            return;
+          }
+          rng.selectNode(this);
+          sel.removeAllRanges();
+          sel.addRange(rng);
+          matched = true;
+        });
     },
 
     /**
@@ -345,7 +358,14 @@ ss.editorWrappers.tinyMCE = (function () {
       if (cb) href = eval(`${cb}(href, node, true);`);
 
       // Turn into relative, if set in TinyMCE config
-      if (cu && href.match(new RegExp(`^${escapeRegExp(tinyMCE.settings.document_base_url)}(.*)$`))) {
+      if (
+        cu &&
+        href.match(
+          new RegExp(
+            `^${escapeRegExp(tinyMCE.settings.document_base_url)}(.*)$`,
+          ),
+        )
+      ) {
         href = RegExp.$1;
       }
 
@@ -385,8 +405,8 @@ ss.editorWrappers.tinyMCE = (function () {
      */
     addUndo() {
       this.getInstance().undoManager.add();
-    }
+    },
   };
-});
+};
 // Override this to switch editor wrappers
 ss.editorWrappers.default = ss.editorWrappers.tinyMCE; // @TODO need to do this per field, not globally

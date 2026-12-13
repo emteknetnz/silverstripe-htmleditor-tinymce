@@ -2,7 +2,9 @@
 
 import React from 'react';
 import { render, act, fireEvent, screen } from '@testing-library/react';
-import TinyMceHtmlEditorField, { Component as TinyMceHtmlEditorFieldComponent } from '../TinyMceHtmlEditorField';
+import TinyMceHtmlEditorField, {
+  Component as TinyMceHtmlEditorFieldComponent,
+} from '../TinyMceHtmlEditorField';
 
 let scriptProps = null;
 
@@ -69,7 +71,10 @@ test('TinyMceHtmlEditorField provides attributes and change handling', () => {
   expect(input.getAttribute('data-def')).toBe('456');
   expect(input.className).toContain('my-classname');
   fireEvent.change(input, { target: { value: 'updated value' } });
-  expect(props.onChange).toHaveBeenCalledWith(expect.any(Object), { id: props.id, value: 'updated value' });
+  expect(props.onChange).toHaveBeenCalledWith(expect.any(Object), {
+    id: props.id,
+    value: 'updated value',
+  });
 });
 
 test('TinyMceHtmlEditorField defaults className and extraClass', () => {
@@ -149,36 +154,38 @@ test('TinyMceHtmlEditorField skips TinyMCE teardown when not ready', () => {
 
 test('TinyMceHtmlEditorField render() renders with editorjs', () => {
   const { container } = render(
-    <TinyMceHtmlEditorField {...{
-      name: 'MyName',
-      className: 'my-classname',
-      data: {
-        editorjs: 'I AM AN EDITOR_JS',
-        attributes: {
-          'data-abc': '123',
-          'data-def': '456',
-        }
-      }
-    }}
-    />
+    <TinyMceHtmlEditorField
+      {...{
+        name: 'MyName',
+        className: 'my-classname',
+        data: {
+          editorjs: 'I AM AN EDITOR_JS',
+          attributes: {
+            'data-abc': '123',
+            'data-def': '456',
+          },
+        },
+      }}
+    />,
   );
   expect(container.querySelectorAll('input')).toHaveLength(0);
 });
 
 test('TinyMceHtmlEditorField render() renders without editorjs', () => {
   const { container } = render(
-    <TinyMceHtmlEditorField {...{
-      name: 'MyName',
-      className: 'my-classname',
-      data: {
-        editorjs: null,
-        attributes: {
-          'data-abc': '123',
-          'data-def': '456',
-        }
-      }
-    }}
-    />
+    <TinyMceHtmlEditorField
+      {...{
+        name: 'MyName',
+        className: 'my-classname',
+        data: {
+          editorjs: null,
+          attributes: {
+            'data-abc': '123',
+            'data-def': '456',
+          },
+        },
+      }}
+    />,
   );
   expect(container.querySelectorAll('input')).toHaveLength(1);
 });

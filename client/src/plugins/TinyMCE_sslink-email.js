@@ -34,7 +34,9 @@ const plugin = {
 const modalId = 'insert-link__dialog-wrapper--email';
 const sectionConfigKey = 'SilverStripe\\Admin\\LeftAndMain';
 const formName = 'EditorEmailLink';
-const InsertLinkEmailModal = loadComponent(createInsertLinkModal(sectionConfigKey, formName));
+const InsertLinkEmailModal = loadComponent(
+  createInsertLinkModal(sectionConfigKey, formName),
+);
 
 jQuery.entwine('ss', ($) => {
   $('textarea.htmleditor').entwine({
@@ -81,7 +83,7 @@ jQuery.entwine('ss', ($) => {
           fileAttributes={attrs}
           identifier="Admin.InsertLinkEmailModal"
           requireLinkText={requireLinkText}
-        />
+        />,
       );
     },
 
@@ -97,12 +99,10 @@ jQuery.entwine('ss', ($) => {
         email = '';
       }
 
-      const subjectMatch = (hrefParts[1])
+      const subjectMatch = hrefParts[1]
         ? hrefParts[1].match(/subject=([^&]+)/)
         : '';
-      const subject = (subjectMatch)
-        ? decodeURIComponent(subjectMatch[1])
-        : '';
+      const subject = subjectMatch ? decodeURIComponent(subjectMatch[1]) : '';
 
       return {
         Link: email,

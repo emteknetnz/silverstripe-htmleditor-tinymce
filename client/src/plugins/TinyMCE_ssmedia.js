@@ -11,7 +11,9 @@ import { createRoot } from 'react-dom/client';
 import Injector, { loadComponent } from 'lib/Injector';
 // eslint-disable-next-line import/no-unresolved -- webpack external from silverstripe/asset-admin
 import InsertMediaModal from 'containers/InsertMediaModal/InsertMediaModal';
-import ShortcodeSerialiser, { sanitiseShortCodeProperties } from 'lib/ShortcodeSerialiser';
+import ShortcodeSerialiser, {
+  sanitiseShortCodeProperties,
+} from 'lib/ShortcodeSerialiser';
 // eslint-disable-next-line import/no-unresolved -- webpack external from silverstripe/asset-admin
 import * as modalActions from 'state/modal/AssetAdminModalActions';
 import { imageSizePresetButtons } from './TinyMCE_ssmedia_sizepressets';
@@ -22,14 +24,16 @@ const filter = 'img[data-shortcode="image"]';
 
 (() => {
   const ssmedia = {
-
     /**
      * Initilise this plugin
      *
      * @param {Object} editor TinyMCE editor object
      */
     init(editor) {
-      const insertTitle = i18n._t('TinyMCE.INSERT_FROM_FILES', 'Insert from Files');
+      const insertTitle = i18n._t(
+        'TinyMCE.INSERT_FROM_FILES',
+        'Insert from Files',
+      );
       const editTitle = i18n._t('TinyMCE.EDIT_IMAGE', 'Edit image');
       const deleteTitle = i18n._t('TinyMCE.DELETE_IMAGE', 'Delete image');
       const contextTitle = i18n._t('TinyMCE.FILE', 'File');
@@ -45,7 +49,10 @@ const filter = 'img[data-shortcode="image"]';
           node.remove();
         } else {
           // eslint-disable-next-line no-console
-          console.error({ error: 'Unexpected selection - expected image', selectedNode: node });
+          console.error({
+            error: 'Unexpected selection - expected image',
+            selectedNode: node,
+          });
         }
       });
 
@@ -54,7 +61,7 @@ const filter = 'img[data-shortcode="image"]';
         tooltip: insertTitle,
         icon: 'image',
         onAction: () => editor.execCommand('ssmedia'),
-        stateSelector: filter
+        stateSelector: filter,
       });
 
       // Right click context menu item
@@ -88,7 +95,7 @@ const filter = 'img[data-shortcode="image"]';
         predicate: (node) => editor.dom.is(node, filter),
         position: 'node',
         scope: 'node',
-        items: `${buttonList.join(' ')} | ssmediaedit ssmediadelete`
+        items: `${buttonList.join(' ')} | ssmediaedit ssmediadelete`,
       });
 
       // Replace the mceAdvImage and mceImage commands with the ssmedia command
@@ -106,7 +113,8 @@ const filter = 'img[data-shortcode="image"]';
         const content = jQuery(`<div>${o.content}</div>`);
 
         // Transform [image] shortcodes
-        content.find(filter)
+        content
+          .find(filter)
           .add(content.filter(filter))
           .each(function () {
             const el = jQuery(this);
@@ -120,7 +128,7 @@ const filter = 'img[data-shortcode="image"]';
               // don't save caption, since that's in the containing element
               title: el.attr('title'),
               alt: el.attr('alt'),
-              loading: el.data('loading')
+              loading: el.data('loading'),
             };
 
             const shortCode = ShortcodeSerialiser.serialise({
@@ -149,14 +157,19 @@ const filter = 'img[data-shortcode="image"]';
         while (match) {
           const attrs = match.properties;
           const el = jQuery('<img>')
-            .attr(Object.assign({}, attrs, {
-              id: undefined,
-              'data-id': attrs.id,
-              'data-shortcode': 'image',
-              'data-loading': attrs.loading
-            }))
+            .attr(
+              Object.assign({}, attrs, {
+                id: undefined,
+                'data-id': attrs.id,
+                'data-shortcode': 'image',
+                'data-loading': attrs.loading,
+              }),
+            )
             .addClass('ss-htmleditorfield-file image');
-          content = content.replace(match.original, (jQuery('<div></div>').append(el).html()));
+          content = content.replace(
+            match.original,
+            jQuery('<div></div>').append(el).html(),
+          );
 
           // Get next match
           match = ShortcodeSerialiser.match('image', false, content);
@@ -172,7 +185,7 @@ const filter = 'img[data-shortcode="image"]';
             name: 'Silverstripe Media',
             url: 'https://docs.silverstripe.org/en/4/developer_guides/forms/field_types/htmleditorfield',
           };
-        }
+        },
       };
     },
   };
@@ -208,7 +221,8 @@ jQuery.entwine('ss', ($) => {
       // the best way to initialise our modal setting.
       const { dispatch } = Injector.reducer.store;
       dispatch(modalActions.initFormStack('insert-media', 'admin'));
-      const imageSizePresets = tinymce.activeEditor.getParam('image_size_presets');
+      const imageSizePresets =
+        tinymce.activeEditor.getParam('image_size_presets');
       dispatch(modalActions.defineImageSizePresets(imageSizePresets));
       this._renderModal(true);
     },
@@ -238,7 +252,9 @@ jQuery.entwine('ss', ($) => {
       const tagName = selection.getNode().tagName;
       // Unsupported media insertion will use insert link form instead
       // treat image tag selection as blank content
-      const requireLinkText = tagName !== 'A' && (tagName === 'IMG' || selectionContent.trim() === '');
+      const requireLinkText =
+        tagName !== 'A' &&
+        (tagName === 'IMG' || selectionContent.trim() === '');
 
       // create/update the react component
       let root = this.getReactRoot();
@@ -257,7 +273,7 @@ jQuery.entwine('ss', ($) => {
           requireLinkText={requireLinkText}
           fileAttributes={attrs}
           fileSelected={fileSelected}
-        />
+        />,
       );
       this.setReactRoot(root);
     },
@@ -335,10 +351,16 @@ jQuery.entwine('ss', ($) => {
       const hrefParts = ($node.attr('href') || '').split('#');
       if (hrefParts[0]) {
         // check if file is safe
-        const shortcode = ShortcodeSerialiser.match('file_link', false, hrefParts[0]);
+        const shortcode = ShortcodeSerialiser.match(
+          'file_link',
+          false,
+          hrefParts[0],
+        );
         if (shortcode) {
           return {
-            ID: shortcode.properties.id ? parseInt(shortcode.properties.id, 10) : 0,
+            ID: shortcode.properties.id
+              ? parseInt(shortcode.properties.id, 10)
+              : 0,
             Anchor: hrefParts[1] || '',
             Description: $node.attr('title'),
             TargetBlank: !!$node.attr('target'),
@@ -362,7 +384,8 @@ jQuery.entwine('ss', ($) => {
 
       // parse certain attributes to integer value
       ['Width', 'Height', 'ID'].forEach((item) => {
-        attr[item] = (typeof attr[item] === 'string') ? parseInt(attr[item], 10) : null;
+        attr[item] =
+          typeof attr[item] === 'string' ? parseInt(attr[item], 10) : null;
       });
 
       return attr;
@@ -372,20 +395,12 @@ jQuery.entwine('ss', ($) => {
      * Calculate placement from css class
      */
     findPosition(cssClass) {
-      const alignments = [
-        'leftAlone',
-        'center',
-        'rightAlone',
-        'left',
-        'right',
-      ];
+      const alignments = ['leftAlone', 'center', 'rightAlone', 'left', 'right'];
       if (typeof cssClass !== 'string') {
         return '';
       }
       const classes = cssClass.split(' ');
-      return alignments.find((alignment) => (
-        classes.indexOf(alignment) > -1
-      ));
+      return alignments.find((alignment) => classes.indexOf(alignment) > -1);
     },
 
     /**
@@ -432,10 +447,13 @@ jQuery.entwine('ss', ($) => {
       const editor = this.getElement().getEditor();
       const $node = $(editor.getSelectedNode());
 
-      const shortcode = ShortcodeSerialiser.serialise({
-        name: 'file_link',
-        properties: { id: data.ID },
-      }, true);
+      const shortcode = ShortcodeSerialiser.serialise(
+        {
+          name: 'file_link',
+          properties: { id: data.ID },
+        },
+        true,
+      );
 
       const selectionContent = editor.getSelection();
       let linkText = selectionContent || data.Text || data.filename;
@@ -486,13 +504,13 @@ jQuery.entwine('ss', ($) => {
 
       // Find the element we are replacing - either the img, it's wrapper parent,
       // or nothing (if creating)
-      let replacee = (node && node.is('img,a')) ? node : null;
-      if (replacee && replacee.parent().is('.captionImage')) replacee = replacee.parent();
+      let replacee = node && node.is('img,a') ? node : null;
+      if (replacee && replacee.parent().is('.captionImage'))
+        replacee = replacee.parent();
 
       // Find the img node - either the existing img or a new one, and update it
-      const img = (node && node.is('img')) ? node : $('<img />');
-      img.attr(attrs)
-        .addClass('ss-htmleditorfield-file image');
+      const img = node && node.is('img') ? node : $('<img />');
+      img.attr(attrs).addClass('ss-htmleditorfield-file image');
 
       // Any existing figure or caption node
       let container = img.parent('.captionImage');
@@ -513,7 +531,9 @@ jQuery.entwine('ss', ($) => {
           caption = $('<p class="caption"></p>').appendTo(container);
         }
 
-        caption.attr('class', `caption ${attrs.class}`).text(extraData.CaptionText);
+        caption
+          .attr('class', `caption ${attrs.class}`)
+          .text(extraData.CaptionText);
       } else {
         // Otherwise forget they exist
         container = null;
@@ -539,7 +559,9 @@ jQuery.entwine('ss', ($) => {
       if (!replacee) {
         // Otherwise insert the whole HTML content
         editor.repaint();
-        editor.insertContent($('<div />').append(replacer).html(), { skip_undo: 1 });
+        editor.insertContent($('<div />').append(replacer).html(), {
+          skip_undo: 1,
+        });
       }
 
       editor.addUndo();

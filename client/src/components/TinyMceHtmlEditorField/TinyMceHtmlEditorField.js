@@ -42,12 +42,15 @@ const TinyMceHtmlEditorField = (_props) => {
   const getInputProps = () => ({
     ...getTextFieldInputProps(propsRef.current),
     ...propsRef.current.data.attributes,
-    innerRef: (ref) => { inputRef.current = ref; },
+    innerRef: (ref) => {
+      inputRef.current = ref;
+    },
   });
 
   const getEditorElement = () => document.getElementById(getInputProps().id);
 
-  const getEditor = () => window.TinyMCE && window.TinyMCE.get(getInputProps().id);
+  const getEditor = () =>
+    window.TinyMCE && window.TinyMCE.get(getInputProps().id);
 
   /**
    * Once the dependency script is loaded, updating the internal state
@@ -101,7 +104,9 @@ const TinyMceHtmlEditorField = (_props) => {
     if (isReady !== previousIsReady.current) {
       setTimeout(() => {
         const { document, jQuery: $ } = window;
-        const mountEvent = $ ? $.Event('EntwineElementsAdded') : new Event('noop');
+        const mountEvent = $
+          ? $.Event('EntwineElementsAdded')
+          : new Event('noop');
         const editorElement = getEditorElement();
         mountEvent.targets = [editorElement];
         if ($) {
@@ -130,30 +135,37 @@ const TinyMceHtmlEditorField = (_props) => {
     previousValue.current = value;
   }, [isReady, value]);
 
-  useEffect(() => () => {
-    if (!isReadyRef.current) {
-      return;
-    }
+  useEffect(
+    () => () => {
+      if (!isReadyRef.current) {
+        return;
+      }
 
-    const { document, jQuery: $ } = window;
-    const unmountEvent = $ ? $.Event('EntwineElementsRemoved') : new Event('noop');
-    const editorElement = getEditorElement();
-    // Tell tinyMCE to persist changes into the text field
-    const editor = getEditor();
-    if (editor) {
-      editor.save();
-    }
-    unmountEvent.targets = [editorElement];
-    // Ensure that redux knows of the latest changes before the editor is destroyed.
-    // This is pretty awful because TinyMCE triggers jQuery events which aren't picked up
-    // by the react components. We also can't manufacture an event with the right target
-    // without actually dispatching the event, and by then it's too late.
-    handleChangeInputField(propsRef.current, { target: editorElement });
-    if ($) {
-      $(document).triggerHandler(unmountEvent);
-    }
-  }, []);
-  return isReady ? renderInputField(propsRef.current, getInputProps()) : renderDependencyScript();
+      const { document, jQuery: $ } = window;
+      const unmountEvent = $
+        ? $.Event('EntwineElementsRemoved')
+        : new Event('noop');
+      const editorElement = getEditorElement();
+      // Tell tinyMCE to persist changes into the text field
+      const editor = getEditor();
+      if (editor) {
+        editor.save();
+      }
+      unmountEvent.targets = [editorElement];
+      // Ensure that redux knows of the latest changes before the editor is destroyed.
+      // This is pretty awful because TinyMCE triggers jQuery events which aren't picked up
+      // by the react components. We also can't manufacture an event with the right target
+      // without actually dispatching the event, and by then it's too late.
+      handleChangeInputField(propsRef.current, { target: editorElement });
+      if ($) {
+        $(document).triggerHandler(unmountEvent);
+      }
+    },
+    [],
+  );
+  return isReady
+    ? renderInputField(propsRef.current, getInputProps())
+    : renderDependencyScript();
 };
 
 export { TinyMceHtmlEditorField as Component };
