@@ -8,7 +8,7 @@ This module is the rich text editor integration. It is part of the Silverstripe 
 
 ## Old code that remains
 
-keep 0, port 3, rewrite 9, delete 3 (15 files in all). The folders are `client/src/boot`, `components`, `entwine`, `lib` and `plugins`. Nothing here is converted in E0f. Epics: delete E2 3; port E5 2, E6 1; rewrite E5 6, E6 3.
+keep 0, port 3, rewrite 9, delete 3 (15 files in all). The folders are `client/src/boot`, `components`, `entwine`, `lib` and `plugins`. Nothing here was converted in E0f. Epics: delete E2 3; port E5 2, E6 1; rewrite E5 6, E6 3.
 
 ## Skills
 
