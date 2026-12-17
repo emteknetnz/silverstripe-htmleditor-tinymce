@@ -32,9 +32,7 @@ const plugin = {
 const modalId = 'insert-link__dialog-wrapper--external';
 const sectionConfigKey = 'SilverStripe\\Admin\\LeftAndMain';
 const formName = 'EditorExternalLink';
-const InsertLinkExternalModal = loadComponent(
-  createInsertLinkModal(sectionConfigKey, formName),
-);
+const InsertLinkExternalModal = loadComponent(createInsertLinkModal(sectionConfigKey, formName));
 
 jQuery.entwine('ss', ($) => {
   $('textarea.htmleditor').entwine({

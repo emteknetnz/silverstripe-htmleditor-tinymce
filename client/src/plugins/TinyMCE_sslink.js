@@ -17,14 +17,10 @@ const plugin = {
         'sslink',
         editor.getParam('editorIdentifier'),
         true,
-      ).map((action) =>
-        Object.assign({}, action, { onAction: () => action.onAction(editor) }),
-      );
+      ).map((action) => Object.assign({}, action, { onAction: () => action.onAction(editor) }));
     }
 
-    const metaKey = navigator.platform.toUpperCase().includes('MAC')
-      ? '⌘'
-      : 'Ctrl';
+    const metaKey = navigator.platform.toUpperCase().includes('MAC') ? '⌘' : 'Ctrl';
     const title = i18n._t('TinyMCE.INSERT_LINK', 'Insert link');
     const titleWithShortcut = i18n.inject(
       i18n._t('TinyMCE.INSERT_LINK_WITH_SHORTCUT', 'Insert link {shortcut}'),
@@ -33,25 +29,19 @@ const plugin = {
 
     // Keyboard shortcut
     editor.addShortcut('Meta+k', 'Open link menu', () => {
-      jQuery(`[aria-label^=\"${title}\"] > button`, editor.container)
-        .first()
-        .click();
+      jQuery(`[aria-label^=\"${title}\"] > button`, editor.container).first().click();
     });
 
     // Callback for opening the edit link dialog form
     function openLinkDialog() {
       // Find "a" node (we might have clicked on a child element e.g. "span")
-      const linkNode = jQuery(tinymce.activeEditor.selection.getNode()).closest(
-        'a',
-      );
+      const linkNode = jQuery(tinymce.activeEditor.selection.getNode()).closest('a');
       tinymce.activeEditor.selection.select(linkNode[0]);
       const node = tinymce.activeEditor.selection.getNode();
       const href = node.getAttribute('href');
 
       if (href) {
-        editor.execCommand(
-          TinyMCEActionRegistrar.getEditorCommandFromUrl(href),
-        );
+        editor.execCommand(TinyMCEActionRegistrar.getEditorCommandFromUrl(href));
       }
     }
 
@@ -197,9 +187,7 @@ jQuery.entwine('ss', ($) => {
         this.checkNodeMatches(node, selection.getSel().focusNode) &&
         this.checkNodeMatches(node, selection.getSel().anchorNode)
       ) {
-        const parsed = tinymce.activeEditor.dom.createFragment(
-          `<a>${node.outerHTML}</a>`,
-        );
+        const parsed = tinymce.activeEditor.dom.createFragment(`<a>${node.outerHTML}</a>`);
         if (parsed.childNodes.length === 1) {
           return true;
         }

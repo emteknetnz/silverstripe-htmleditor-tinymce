@@ -149,11 +149,7 @@ jQuery.entwine('ss', ($) => {
       }
 
       // check if file is safe
-      const shortcode = ShortcodeSerialiser.match(
-        'file_link',
-        false,
-        hrefParts[0],
-      );
+      const shortcode = ShortcodeSerialiser.match('file_link', false, hrefParts[0]);
       if (!shortcode) {
         return {};
       }

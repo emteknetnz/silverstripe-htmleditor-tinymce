@@ -7,38 +7,27 @@ jest.unmock('../TinyMCEActionRegistrar.js');
 describe('TinyMCEActionRegistrar', () => {
   describe('addCommandWithUrlTest method', () => {
     it("should return the default command when there's registered command", () => {
-      const cmd =
-        TinyMCEActionRegistrar.getEditorCommandFromUrl('http://googl.come/');
+      const cmd = TinyMCEActionRegistrar.getEditorCommandFromUrl('http://googl.come/');
       expect(cmd).toBe('sslinkexternal');
     });
 
     it("should return the default command when there's no matched command", () => {
       TinyMCEActionRegistrar.addCommandWithUrlTest('sslinkemail', /^mailto:/);
-      const cmd = TinyMCEActionRegistrar.getEditorCommandFromUrl(
-        '[sitetree_link,id=2]',
-      );
+      const cmd = TinyMCEActionRegistrar.getEditorCommandFromUrl('[sitetree_link,id=2]');
       expect(cmd).toBe('sslinkexternal');
     });
 
     it('should a matched command when there is one', () => {
       TinyMCEActionRegistrar.addCommandWithUrlTest('sslinkemail', /^mailto:/);
-      TinyMCEActionRegistrar.addCommandWithUrlTest(
-        'sslinkfile',
-        /^\[sitetree_link/,
-      );
+      TinyMCEActionRegistrar.addCommandWithUrlTest('sslinkfile', /^\[sitetree_link/);
 
-      const cmdFile = TinyMCEActionRegistrar.getEditorCommandFromUrl(
-        '[sitetree_link,id=2]',
-      );
+      const cmdFile = TinyMCEActionRegistrar.getEditorCommandFromUrl('[sitetree_link,id=2]');
       expect(cmdFile).toBe('sslinkfile');
 
-      const cmdEmail = TinyMCEActionRegistrar.getEditorCommandFromUrl(
-        'mailto:john.doe@test.com',
-      );
+      const cmdEmail = TinyMCEActionRegistrar.getEditorCommandFromUrl('mailto:john.doe@test.com');
       expect(cmdEmail).toBe('sslinkemail');
 
-      const cmdExt =
-        TinyMCEActionRegistrar.getEditorCommandFromUrl('http://googl.come/');
+      const cmdExt = TinyMCEActionRegistrar.getEditorCommandFromUrl('http://googl.come/');
       expect(cmdExt).toBe('sslinkexternal');
     });
   });
@@ -71,16 +60,8 @@ describe('TinyMCEActionRegistrar', () => {
       text: 'Global2',
       priority: 50,
     });
-    TinyMCEActionRegistrar.addAction(
-      'menuTest',
-      { text: 'Local1', priority: 100 },
-      'special',
-    );
-    TinyMCEActionRegistrar.addAction(
-      'menuTest',
-      { text: 'Local2', priority: 150 },
-      'special',
-    );
+    TinyMCEActionRegistrar.addAction('menuTest', { text: 'Local1', priority: 100 }, 'special');
+    TinyMCEActionRegistrar.addAction('menuTest', { text: 'Local2', priority: 150 }, 'special');
 
     let sortedActions;
     let output;
@@ -90,19 +71,12 @@ describe('TinyMCEActionRegistrar', () => {
     expect(output).toEqual(['Global2', 'Global1']);
 
     // With config id and includeGlobal=true gets everything
-    sortedActions = TinyMCEActionRegistrar.getSortedActions(
-      'menuTest',
-      'special',
-    );
+    sortedActions = TinyMCEActionRegistrar.getSortedActions('menuTest', 'special');
     output = sortedActions.map((item) => item.text);
     expect(output).toEqual(['Local2', 'Local1', 'Global2', 'Global1']);
 
     // With config id and includeGlobal=false gets only special
-    sortedActions = TinyMCEActionRegistrar.getSortedActions(
-      'menuTest',
-      'special',
-      false,
-    );
+    sortedActions = TinyMCEActionRegistrar.getSortedActions('menuTest', 'special', false);
     output = sortedActions.map((item) => item.text);
     expect(output).toEqual(['Local2', 'Local1']);
   });

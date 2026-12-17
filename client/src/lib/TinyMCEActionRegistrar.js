@@ -6,8 +6,7 @@
  * @param menu
  * @returns {string}
  */
-const createIdentifier = (configId, menu) =>
-  configId ? `${configId}.${menu}` : menu;
+const createIdentifier = (configId, menu) => (configId ? `${configId}.${menu}` : menu);
 
 /**
  * Acts as top level action registrar component for tinymce
@@ -46,13 +45,8 @@ class TinyMCEActionRegistrar {
     /* eslint-enable no-param-reassign */
 
     // If the action is not already registered either globally or within this config
-    if (
-      !actions.find((registeredAction) => action.text === registeredAction.text)
-    ) {
-      this.actions[name] = [
-        ...this.getActions(menu, configId, false),
-        { ...action, priority },
-      ];
+    if (!actions.find((registeredAction) => action.text === registeredAction.text)) {
+      this.actions[name] = [...this.getActions(menu, configId, false), { ...action, priority }];
     }
     return this;
   }
@@ -70,10 +64,7 @@ class TinyMCEActionRegistrar {
     // Include global actions
     // - if registering a global action ie. without a specific config id
     // - by default or if set to true
-    let actions =
-      (!configId || includingGlobal) && this.actions[menu]
-        ? this.actions[menu]
-        : [];
+    let actions = (!configId || includingGlobal) && this.actions[menu] ? this.actions[menu] : [];
     const name = createIdentifier(configId, menu);
     if (configId && this.actions[name]) {
       actions = [...actions, ...this.actions[name]];
@@ -137,8 +128,7 @@ class TinyMCEActionRegistrar {
     const commands = Object.keys(this.editorCommandsToUrlTestsMap);
     const matchedCmd = commands.find(
       (cmd) =>
-        this.editorCommandsToUrlTestsMap[cmd] &&
-        this.editorCommandsToUrlTestsMap[cmd].test(url),
+        this.editorCommandsToUrlTestsMap[cmd] && this.editorCommandsToUrlTestsMap[cmd].test(url),
     );
     if (matchedCmd) {
       command = matchedCmd;
@@ -149,7 +139,6 @@ class TinyMCEActionRegistrar {
 }
 
 window.ss = window.ss || {};
-window.ss.tinymceactions =
-  window.ss.tinymceactions || new TinyMCEActionRegistrar();
+window.ss.tinymceactions = window.ss.tinymceactions || new TinyMCEActionRegistrar();
 
 export default window.ss.tinymceactions;

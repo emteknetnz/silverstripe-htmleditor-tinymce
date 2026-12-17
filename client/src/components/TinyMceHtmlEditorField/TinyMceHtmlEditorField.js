@@ -49,8 +49,7 @@ const TinyMceHtmlEditorField = (_props) => {
 
   const getEditorElement = () => document.getElementById(getInputProps().id);
 
-  const getEditor = () =>
-    window.TinyMCE && window.TinyMCE.get(getInputProps().id);
+  const getEditor = () => window.TinyMCE && window.TinyMCE.get(getInputProps().id);
 
   /**
    * Once the dependency script is loaded, updating the internal state
@@ -104,9 +103,7 @@ const TinyMceHtmlEditorField = (_props) => {
     if (isReady !== previousIsReady.current) {
       setTimeout(() => {
         const { document, jQuery: $ } = window;
-        const mountEvent = $
-          ? $.Event('EntwineElementsAdded')
-          : new Event('noop');
+        const mountEvent = $ ? $.Event('EntwineElementsAdded') : new Event('noop');
         const editorElement = getEditorElement();
         mountEvent.targets = [editorElement];
         if ($) {
@@ -142,9 +139,7 @@ const TinyMceHtmlEditorField = (_props) => {
       }
 
       const { document, jQuery: $ } = window;
-      const unmountEvent = $
-        ? $.Event('EntwineElementsRemoved')
-        : new Event('noop');
+      const unmountEvent = $ ? $.Event('EntwineElementsRemoved') : new Event('noop');
       const editorElement = getEditorElement();
       // Tell tinyMCE to persist changes into the text field
       const editor = getEditor();
@@ -163,9 +158,7 @@ const TinyMceHtmlEditorField = (_props) => {
     },
     [],
   );
-  return isReady
-    ? renderInputField(propsRef.current, getInputProps())
-    : renderDependencyScript();
+  return isReady ? renderInputField(propsRef.current, getInputProps()) : renderDependencyScript();
 };
 
 export { TinyMceHtmlEditorField as Component };

@@ -3,9 +3,7 @@ import jQuery from 'jquery';
 import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { loadComponent } from 'lib/Injector';
-import ShortcodeSerialiser, {
-  sanitiseShortCodeProperties,
-} from 'lib/ShortcodeSerialiser';
+import ShortcodeSerialiser, { sanitiseShortCodeProperties } from 'lib/ShortcodeSerialiser';
 // eslint-disable-next-line import/no-unresolved -- webpack external from silverstripe/asset-admin
 import InsertEmbedModal from 'components/InsertEmbedModal/InsertEmbedModal';
 import i18n from 'i18n';
@@ -20,10 +18,7 @@ const filter = 'div[data-shortcode="embed"]';
 (() => {
   const ssembed = {
     init: (editor) => {
-      const insertTitle = i18n._t(
-        'TinyMCE.INSERT_VIA_URL',
-        'Insert media via URL',
-      );
+      const insertTitle = i18n._t('TinyMCE.INSERT_VIA_URL', 'Insert media via URL');
       const editTitle = i18n._t('TinyMCE.EDIT_MEDIA', 'Edit media');
       const deleteTitle = i18n._t('TinyMCE.DELETE_MEDIA', 'Delete media');
       const contextTitle = i18n._t('TinyMCE.MEDIA', 'Media');
@@ -155,9 +150,7 @@ const filter = 'div[data-shortcode="embed"]';
             .addClass('ss-htmleditorfield-file embed');
 
           // Add placeholder
-          const placeholder = jQuery('<img />')
-            .attr('src', data.thumbnail)
-            .addClass('placeholder');
+          const placeholder = jQuery('<img />').attr('src', data.thumbnail).addClass('placeholder');
 
           // Set dimensions
           if (data.width) {
@@ -171,17 +164,12 @@ const filter = 'div[data-shortcode="embed"]';
 
           // Add caption p tag
           if (data.caption) {
-            const caption = jQuery('<p />')
-              .addClass('caption')
-              .text(data.caption);
+            const caption = jQuery('<p />').addClass('caption').text(data.caption);
             base.append(caption);
           }
 
           // Inject into code
-          content = content.replace(
-            match.original,
-            jQuery('<div/>').append(base).html(),
-          );
+          content = content.replace(match.original, jQuery('<div/>').append(base).html());
 
           // Search for next match
           match = ShortcodeSerialiser.match('embed', true, content);
@@ -370,9 +358,7 @@ jQuery.entwine('ss', ($) => {
         .addClass('ss-htmleditorfield-file embed');
 
       // Add placeholder image
-      const placeholder = jQuery('<img />')
-        .attr('src', data.PreviewUrl)
-        .addClass('placeholder');
+      const placeholder = jQuery('<img />').attr('src', data.PreviewUrl).addClass('placeholder');
 
       // Set dimensions
       if (data.Width) {
@@ -387,9 +373,7 @@ jQuery.entwine('ss', ($) => {
 
       // Add caption p tag
       if (data.CaptionText) {
-        const caption = jQuery('<p />')
-          .addClass('caption')
-          .text(data.CaptionText);
+        const caption = jQuery('<p />').addClass('caption').text(data.CaptionText);
         base.append(caption);
       }
 

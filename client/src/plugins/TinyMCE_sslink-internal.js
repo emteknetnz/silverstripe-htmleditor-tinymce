@@ -36,9 +36,7 @@ const plugin = {
 const modalId = 'insert-link__dialog-wrapper--internal';
 const sectionConfigKey = 'SilverStripe\\Admin\\LeftAndMain';
 const formName = 'editorInternalLink';
-const InsertLinkInternalModal = provideInjector(
-  createInsertLinkModal(sectionConfigKey, formName),
-);
+const InsertLinkInternalModal = provideInjector(createInsertLinkModal(sectionConfigKey, formName));
 
 jQuery.entwine('ss', ($) => {
   $('textarea.htmleditor').entwine({
@@ -127,19 +125,13 @@ jQuery.entwine('ss', ($) => {
       }
 
       // check if page is safe
-      const shortcode = ShortcodeSerialiser.match(
-        'sitetree_link',
-        false,
-        hrefParts[0],
-      );
+      const shortcode = ShortcodeSerialiser.match('sitetree_link', false, hrefParts[0]);
       if (!shortcode) {
         return {};
       }
 
       return {
-        PageID: shortcode.properties.id
-          ? parseInt(shortcode.properties.id, 10)
-          : 0,
+        PageID: shortcode.properties.id ? parseInt(shortcode.properties.id, 10) : 0,
         Anchor: hrefParts[1] || '',
         Description: node.attr('title'),
         TargetBlank: !!node.attr('target'),

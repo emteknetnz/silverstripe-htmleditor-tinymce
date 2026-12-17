@@ -35,9 +35,7 @@ const plugin = {
         .find('[id],[name]')
         .toArray()
         .map((element) => element.id || element.name);
-      ss.store.dispatch(
-        updatedCurrentField(currentPageID, validTargets, editor.id),
-      );
+      ss.store.dispatch(updatedCurrentField(currentPageID, validTargets, editor.id));
       // Open the anchor link form
       field.openLinkAnchorDialog();
     });
@@ -47,9 +45,7 @@ const plugin = {
 const modalId = 'insert-link__dialog-wrapper--anchor';
 const sectionConfigKey = 'SilverStripe\\Admin\\LeftAndMain';
 const formName = 'editorAnchorLink';
-const InsertLinkInternalModal = provideInjector(
-  createInsertLinkModal(sectionConfigKey, formName),
-);
+const InsertLinkInternalModal = provideInjector(createInsertLinkModal(sectionConfigKey, formName));
 
 jQuery.entwine('ss', ($) => {
   $('textarea.htmleditor').entwine({
@@ -93,10 +89,7 @@ jQuery.entwine('ss', ($) => {
             isOpen={isOpen}
             onInsert={handleInsert}
             onClosed={handleHide}
-            title={i18n._t(
-              'TinyMCE.LINK_ANCHOR',
-              'Link to an anchor on a page',
-            )}
+            title={i18n._t('TinyMCE.LINK_ANCHOR', 'Link to an anchor on a page')}
             bodyClassName="modal__dialog"
             className="insert-link__dialog-wrapper--anchor"
             fileAttributes={attrs}
@@ -143,19 +136,13 @@ jQuery.entwine('ss', ($) => {
       }
 
       // check if page is safe
-      const shortcode = ShortcodeSerialiser.match(
-        'sitetree_link',
-        false,
-        hrefParts[0],
-      );
+      const shortcode = ShortcodeSerialiser.match('sitetree_link', false, hrefParts[0]);
       if (!shortcode) {
         return {};
       }
 
       return {
-        PageID: shortcode.properties.id
-          ? parseInt(shortcode.properties.id, 10)
-          : 0,
+        PageID: shortcode.properties.id ? parseInt(shortcode.properties.id, 10) : 0,
         Anchor: hrefParts[1] || '',
         Description: node.attr('title'),
         TargetBlank: !!node.attr('target'),

@@ -11,9 +11,7 @@ import { createRoot } from 'react-dom/client';
 import Injector, { loadComponent } from 'lib/Injector';
 // eslint-disable-next-line import/no-unresolved -- webpack external from silverstripe/asset-admin
 import InsertMediaModal from 'containers/InsertMediaModal/InsertMediaModal';
-import ShortcodeSerialiser, {
-  sanitiseShortCodeProperties,
-} from 'lib/ShortcodeSerialiser';
+import ShortcodeSerialiser, { sanitiseShortCodeProperties } from 'lib/ShortcodeSerialiser';
 // eslint-disable-next-line import/no-unresolved -- webpack external from silverstripe/asset-admin
 import * as modalActions from 'state/modal/AssetAdminModalActions';
 import { imageSizePresetButtons } from './TinyMCE_ssmedia_sizepressets';
@@ -30,10 +28,7 @@ const filter = 'img[data-shortcode="image"]';
      * @param {Object} editor TinyMCE editor object
      */
     init(editor) {
-      const insertTitle = i18n._t(
-        'TinyMCE.INSERT_FROM_FILES',
-        'Insert from Files',
-      );
+      const insertTitle = i18n._t('TinyMCE.INSERT_FROM_FILES', 'Insert from Files');
       const editTitle = i18n._t('TinyMCE.EDIT_IMAGE', 'Edit image');
       const deleteTitle = i18n._t('TinyMCE.DELETE_IMAGE', 'Delete image');
       const contextTitle = i18n._t('TinyMCE.FILE', 'File');
@@ -166,10 +161,7 @@ const filter = 'img[data-shortcode="image"]';
               }),
             )
             .addClass('ss-htmleditorfield-file image');
-          content = content.replace(
-            match.original,
-            jQuery('<div></div>').append(el).html(),
-          );
+          content = content.replace(match.original, jQuery('<div></div>').append(el).html());
 
           // Get next match
           match = ShortcodeSerialiser.match('image', false, content);
@@ -221,8 +213,7 @@ jQuery.entwine('ss', ($) => {
       // the best way to initialise our modal setting.
       const { dispatch } = Injector.reducer.store;
       dispatch(modalActions.initFormStack('insert-media', 'admin'));
-      const imageSizePresets =
-        tinymce.activeEditor.getParam('image_size_presets');
+      const imageSizePresets = tinymce.activeEditor.getParam('image_size_presets');
       dispatch(modalActions.defineImageSizePresets(imageSizePresets));
       this._renderModal(true);
     },
@@ -253,8 +244,7 @@ jQuery.entwine('ss', ($) => {
       // Unsupported media insertion will use insert link form instead
       // treat image tag selection as blank content
       const requireLinkText =
-        tagName !== 'A' &&
-        (tagName === 'IMG' || selectionContent.trim() === '');
+        tagName !== 'A' && (tagName === 'IMG' || selectionContent.trim() === '');
 
       // create/update the react component
       let root = this.getReactRoot();
@@ -351,16 +341,10 @@ jQuery.entwine('ss', ($) => {
       const hrefParts = ($node.attr('href') || '').split('#');
       if (hrefParts[0]) {
         // check if file is safe
-        const shortcode = ShortcodeSerialiser.match(
-          'file_link',
-          false,
-          hrefParts[0],
-        );
+        const shortcode = ShortcodeSerialiser.match('file_link', false, hrefParts[0]);
         if (shortcode) {
           return {
-            ID: shortcode.properties.id
-              ? parseInt(shortcode.properties.id, 10)
-              : 0,
+            ID: shortcode.properties.id ? parseInt(shortcode.properties.id, 10) : 0,
             Anchor: hrefParts[1] || '',
             Description: $node.attr('title'),
             TargetBlank: !!$node.attr('target'),
@@ -384,8 +368,7 @@ jQuery.entwine('ss', ($) => {
 
       // parse certain attributes to integer value
       ['Width', 'Height', 'ID'].forEach((item) => {
-        attr[item] =
-          typeof attr[item] === 'string' ? parseInt(attr[item], 10) : null;
+        attr[item] = typeof attr[item] === 'string' ? parseInt(attr[item], 10) : null;
       });
 
       return attr;
@@ -505,8 +488,7 @@ jQuery.entwine('ss', ($) => {
       // Find the element we are replacing - either the img, it's wrapper parent,
       // or nothing (if creating)
       let replacee = node && node.is('img,a') ? node : null;
-      if (replacee && replacee.parent().is('.captionImage'))
-        replacee = replacee.parent();
+      if (replacee && replacee.parent().is('.captionImage')) replacee = replacee.parent();
 
       // Find the img node - either the existing img or a new one, and update it
       const img = node && node.is('img') ? node : $('<img />');
@@ -531,9 +513,7 @@ jQuery.entwine('ss', ($) => {
           caption = $('<p class="caption"></p>').appendTo(container);
         }
 
-        caption
-          .attr('class', `caption ${attrs.class}`)
-          .text(extraData.CaptionText);
+        caption.attr('class', `caption ${attrs.class}`).text(extraData.CaptionText);
       } else {
         // Otherwise forget they exist
         container = null;
