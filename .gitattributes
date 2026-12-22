@@ -6,5 +6,3 @@
 /.github export-ignore
 /*.dist export-ignore
 /.editorconfig export-ignore
-/.yarnrc.yml export-ignore
-/yarn.lock export-ignore

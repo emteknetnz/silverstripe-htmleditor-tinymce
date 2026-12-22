@@ -9,7 +9,6 @@
   },
   "dependencies": {
     "@silverstripe/admin": "workspace:*",
-    "lodash.escaperegexp": "^4.1.2",
     "react-load-script": "^0.0.6"
   },
   "browserslist": [
