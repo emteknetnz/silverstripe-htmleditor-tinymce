@@ -7,9 +7,14 @@
   "engines": {
     "node": ">=24"
   },
+  "scripts": {
+    "build": "if [ -f vite.config.ts ]; then vite build; fi"
+  },
   "dependencies": {
     "@silverstripe/admin": "workspace:*",
-    "react-load-script": "^0.0.6"
+    "react": "^19.0.0",
+    "react-load-script": "^0.0.6",
+    "tinymce": "^6.8.0"
   },
   "browserslist": [
     "defaults"
