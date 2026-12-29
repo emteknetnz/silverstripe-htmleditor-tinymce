@@ -26,10 +26,6 @@ class TinyMCEConfigTest extends SapphireTest
     protected function setUp(): void
     {
         parent::setUp();
-        // The tests read the TinyMCE build, which does not exist until the editor epic
-        if (!is_dir(ModuleLoader::getModule('silverstripe/htmleditor-tinymce')->getPath() . '/client/dist/tinymce')) {
-            $this->markTestSkipped('The TinyMCE build is absent until the editor epic');
-        }
         $this->originalLocale = i18n::get_locale();
     }
 
@@ -299,6 +295,8 @@ class TinyMCEConfigTest extends SapphireTest
     {
         // Create an editor and set fixed_row_height to 0
         $editor = new HTMLEditorField('Content');
+        // A project can give the active identifier another config class
+        $editor->setEditorConfig(new TinyMCEConfig());
         TinyMCEConfig::config()->set('fixed_row_height', 0);
         // Get the attributes and config from the editor
         $attributes = $editor->getAttributes();

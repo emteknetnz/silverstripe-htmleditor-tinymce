@@ -6,7 +6,8 @@ use Exception;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
-use SilverStripe\Core\Injector\Injector;
+use SilverStripe\Core\Extensible;
+use SilverStripe\Core\Manifest\ModuleLoader;
 use SilverStripe\Core\Manifest\ModuleResource;
 use SilverStripe\Core\Manifest\ModuleResourceLoader;
 use SilverStripe\Forms\HTMLEditor\HTMLEditorAttributeRule;
@@ -24,6 +25,8 @@ use SilverStripe\View\ThemeResourceLoader;
  */
 class TinyMCEConfig extends HTMLEditorConfig implements i18nEntityProvider
 {
+    use Extensible;
+
     /**
      * Map of locales to tinymce's supported languages
      *
@@ -1017,14 +1020,15 @@ class TinyMCEConfig extends HTMLEditorConfig implements i18nEntityProvider
     }
 
     /**
-     * Generate gzipped TinyMCE configuration including plugins and languages.
-     * This ends up "pre-loading" TinyMCE bundled with the required plugins
-     * so that multiple HTTP requests on the client don't need to be made.
+     * The URL of TinyMCE itself, in the folder of getTinyMCEResource(). TinyMCE loads its theme and plugins from there.
      */
     public function getScriptURL(): string
     {
-        $generator = Injector::inst()->get(TinyMCEScriptGenerator::class);
-        return $generator->getScriptURL($this);
+        $resource = $this->getTinyMCEResource();
+        if ($resource instanceof ModuleResource) {
+            return $resource->getRelativeResource('tinymce.min.js')->getURL();
+        }
+        return Controller::join_links(Director::baseURL(), $resource, 'tinymce.min.js');
     }
 
     public function init(): void
@@ -1036,8 +1040,51 @@ class TinyMCEConfig extends HTMLEditorConfig implements i18nEntityProvider
     public function getConfigSchemaData(): array
     {
         $data = parent::getConfigSchemaData();
-        $data['editorjs'] = $this->getScriptURL();
+        $data['linkMenu'] = $this->getLinkMenu();
         return $data;
+    }
+
+    /**
+     * The entries of the editor's link menu, in order. An extension changes them with updateLinkMenu().
+     *
+     * @return array<int, array{name: string, title: string, form: string}>
+     */
+    public function getLinkMenu(): array
+    {
+        // The forms of the internal and anchor links are registered by silverstripe/cms
+        $hasCms = ModuleLoader::inst()->getManifest()->moduleExists('silverstripe/cms');
+        $items = [];
+        if ($hasCms) {
+            $items[] = [
+                'name' => 'internal',
+                'title' => _t(__CLASS__ . '.LINK_INTERNAL', 'Page on this site'),
+                'form' => 'editor-internal-link',
+            ];
+        }
+        $items[] = [
+            'name' => 'external',
+            'title' => _t(__CLASS__ . '.LINK_EXTERNAL', 'Link to external URL'),
+            'form' => 'editor-external-link',
+        ];
+        if ($hasCms) {
+            $items[] = [
+                'name' => 'anchor',
+                'title' => _t(__CLASS__ . '.LINK_ANCHOR', 'Anchor on a page'),
+                'form' => 'editor-anchor-link',
+            ];
+        }
+        $items[] = [
+            'name' => 'email',
+            'title' => _t(__CLASS__ . '.LINK_EMAIL', 'Link to email address'),
+            'form' => 'editor-email-link',
+        ];
+        $items[] = [
+            'name' => 'phone',
+            'title' => _t(__CLASS__ . '.LINK_PHONE', 'Link to phone number'),
+            'form' => 'editor-phone-link',
+        ];
+        $this->extend('updateLinkMenu', $items);
+        return $items;
     }
 
     /**

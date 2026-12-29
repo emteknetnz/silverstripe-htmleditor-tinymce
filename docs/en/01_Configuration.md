@@ -95,7 +95,7 @@ TinyMCEConfig::get('cms')->enablePlugins(['myplugin' => 'app/javascript/myplugin
 >
 > - `null` (if the plugin being enabled is a built-in plugin)
 > - a path, relative to your `_resources/` directory, to the plugin file
-> - a `ModuleResource` instance representing the plugin JavaScript file (see `silverstripe/htmleditor-tinymce`'s `_config.php` file for examples)
+> - a `ModuleResource` instance representing the plugin JavaScript file
 > - an absolute URL (e.g. for a third-party plugin to be fetched from a CDN).
 
 You can learn how to [create a plugin](https://www.tiny.cloud/docs/tinymce/6/creating-a-plugin/) from the TinyMCE documentation.

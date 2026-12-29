@@ -1,0 +1,8 @@
+---
+Name: htmleditor-tinymce-registry
+---
+SilverStripe\Admin\ComponentRegistry:
+  # Exact, so that a subclass with a component of its own keeps it
+  SilverStripe\Forms\HTMLEditor\HTMLEditorField:
+    component: 'silverstripe/htmleditor-tinymce:client/dist/esm/fields/HtmlEditorField.js'
+    exact: true

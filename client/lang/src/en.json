@@ -2,6 +2,7 @@
   "TinyMCE.DELETE_IMAGE": "Delete image",
   "TinyMCE.DELETE_MEDIA": "Delete media",
   "TinyMCE.EDIT_IMAGE": "Edit image",
+  "TinyMCE.EDITOR_LOAD_FAILED": "The editor could not be loaded.",
   "TinyMCE.EDIT_LINK": "Edit link",
   "TinyMCE.EDIT_MEDIA": "Edit media",
   "TinyMCE.FILE": "File",
@@ -20,5 +21,6 @@
   "TinyMCE.LINKLABEL_FILE": "Link to a file",
   "TinyMCE.LINKLABEL_PAGE": "Page on this site",
   "TinyMCE.MEDIA": "Media",
-  "TinyMCE.REMOVE_LINK": "Remove link"
+  "TinyMCE.REMOVE_LINK": "Remove link",
+  "TinyMCE.UNKNOWN_LINK_TYPE": "The editor does not know the link type \"{type}\"."
 }
