@@ -66,14 +66,14 @@ export const openEdit = async (fake: FakeEditor, title: string) => {
   clickContextButton(fake, 'Edit link');
   // As in openDialog(), for the lazy field components of the page forms
   await act(() => new Promise<void>((done) => setTimeout(done, 20)));
-  const dialog = await findLoadedDialog(title);
+  const dialog = await findLoadedDialog(title, 'Update link');
   // The field components can load after the submit button shows. Every link form has this field
   await within(dialog).findByRole('textbox', { name: 'Link description' });
   return dialog;
 };
 
-export const submitDialog = async (dialog: HTMLElement) => {
-  clickIn(dialog, 'Insert link');
+export const submitDialog = async (dialog: HTMLElement, submitLabel = 'Update link') => {
+  clickIn(dialog, submitLabel);
   await waitForNoDialog();
   await settle();
 };

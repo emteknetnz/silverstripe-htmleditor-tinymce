@@ -14,6 +14,8 @@ type LinkDialogProps = {
   /** Those of the link being edited, when it has the type of the dialog */
   values: Record<string, unknown> | undefined;
   currentRel: string | null;
+  currentHref: string | null;
+  isEdit: boolean;
   onInsert: (link: NewLink) => void;
   onClose: () => void;
 };
@@ -27,6 +29,8 @@ const LinkDialog = ({
   fieldData,
   values: initialValues,
   currentRel,
+  currentHref,
+  isEdit,
   onInsert,
   onClose,
 }: LinkDialogProps) => {
@@ -35,7 +39,7 @@ const LinkDialog = ({
   const handleSubmit = (values: Record<string, unknown>) => {
     let attributes: LinkAttributes;
     try {
-      attributes = buildLinkAttributes(item.name, values, currentRel);
+      attributes = buildLinkAttributes(item.name, values, currentRel, currentHref);
     } catch {
       setError(
         inject(
@@ -61,7 +65,11 @@ const LinkDialog = ({
         context={context}
         fieldData={fieldData}
         values={initialValues}
-        submitLabel={_t('TinyMCE.INSERT_LINK', 'Insert link')}
+        submitLabel={
+          isEdit
+            ? _t('TinyMCE.UPDATE_LINK', 'Update link')
+            : _t('TinyMCE.INSERT_LINK', 'Insert link')
+        }
         onSubmit={handleSubmit}
         onCancel={onClose}
       />
@@ -104,11 +112,12 @@ const readAnchors = (content: string): string[] => {
   );
 };
 
-/** Resolves when the dialog has closed. `record` is that of the field */
+/** Resolves when the dialog has closed. `record` is that of the field, `isEdit` is for "Edit link" */
 export const openLinkDialog = async (
   editor: Editor,
   item: LinkMenuItem,
   record?: string,
+  isEdit = false,
 ): Promise<void> => {
   // A selection in a link edits or replaces that link, so no link is made inside a link
   const link = findLink(editor);
@@ -142,6 +151,8 @@ export const openLinkDialog = async (
       fieldData,
       values,
       currentRel: link ? editor.dom.getAttrib(link, 'rel') : null,
+      currentHref: link ? editor.dom.getAttrib(link, 'href') : null,
+      isEdit,
       onInsert: (inserted: NewLink) => {
         chosen.link = inserted;
       },

@@ -114,7 +114,7 @@ test.each(ROWS)(
     putCaret(fake, getTextNode(fake, 'One'), 4);
     const closed = open(editor, item);
     const dialog = await findLoadedDialog(item.title);
-    expect(within(dialog).getByRole('textbox', { name: 'Link text' })).toBeTruthy();
+    expect(await within(dialog).findByRole('textbox', { name: 'Link text' })).toBeTruthy();
     clickIn(dialog, 'Insert link');
     await expectClosed(closed);
     expect(queryOf(readsOf(api, item.form)[0]?.url)).toEqual(WITH_TEXT);

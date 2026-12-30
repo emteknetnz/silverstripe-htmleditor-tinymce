@@ -31,7 +31,7 @@ if ($editorConfig instanceof TinyMCEConfig) {
 > option under the hood.
 
 Plugins and advanced themes can provide additional buttons that can be added (or removed) through the
-configuration. Here is an example of adding a `ssmacron` button after the `charmap` button:
+configuration. Here is an example of adding a custom `ssmacron` button after the `charmap` button:
 
 ```php
 // app/_config.php
@@ -183,16 +183,10 @@ The ["oEmbed" standard](https://www.oembed.com/) is implemented by many media se
 representation of files just by referencing a website URL. For example, a content author can insert a playable youtube
 video just by knowing its URL, as opposed to dealing with manual HTML code.
 
-To disable oEmbed you will need to follow the below to remove the plugin from TinyMCE, as well
-as disabling the internal service via YAML:
-
-```php
-use SilverStripe\TinyMCE\TinyMCEConfig;
-
-TinyMCEConfig::get('cms')->disablePlugins('ssembed');
-```
+To disable oEmbed, disable the internal service via YAML:
 
 ```yml
+# app/_config/oembed.yml
 ---
 Name: oembed-disable
 ---

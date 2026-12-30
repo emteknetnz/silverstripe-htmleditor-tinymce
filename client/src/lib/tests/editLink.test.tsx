@@ -158,7 +158,7 @@ test('a refused change leaves the link, and the good one after it is taken', asy
   const dialog = await openEdit(editor, EMAIL_ITEM.title);
   const address = getInput(dialog, 'Email address');
   fireEvent.change(address, { target: { value: 'bob' } });
-  clickIn(dialog, 'Insert link');
+  clickIn(dialog, 'Update link');
   await waitFor(() => expect(address.getAttribute('aria-invalid')).toBe('true'), { timeout: 100 });
   expect(within(dialog).getByText('Invalid email address')).toBeTruthy();
   expect(address.value).toBe('bob');
@@ -188,7 +188,7 @@ test.each([
   const dialog = await openEdit(editor, EXTERNAL_ITEM.title);
   fireEvent.change(getInput(dialog, 'URL'), { target: { value: URL_B } });
   if (isPending) {
-    clickIn(dialog, 'Insert link');
+    clickIn(dialog, 'Update link');
     await settle();
     expect(api.callsTo('POST', VALIDATE(EXTERNAL_ITEM.form))).toHaveLength(1);
   }
@@ -242,7 +242,7 @@ test('a link to a deleted page opens and can be refused or given up', async () =
   const dialog = await openEdit(editor, INTERNAL_ITEM.title);
   expect(within(dialog).getByText('#9999')).toBeTruthy();
   const picker = within(dialog).getByRole('button', { name: 'Choose: Select a page' });
-  clickIn(dialog, 'Insert link');
+  clickIn(dialog, 'Update link');
   await waitFor(() => expect(picker.getAttribute('aria-invalid')).toBe('true'), { timeout: 100 });
   const query = [['context[itemID]', '9999']];
   expect(readQueries(api, INTERNAL_ITEM.form)).toEqual([query, query]);
@@ -274,7 +274,7 @@ test.each(OTHER_TYPE_ROWS)(
     expect(readInputs(dialog, Object.keys(fields))).toEqual(fields);
     expect(within(dialog).queryByText('#5')).toBeNull();
     expect(within(dialog).queryByRole('textbox', { name: 'Link text' })).toBeNull();
-    await submitDialog(dialog);
+    await submitDialog(dialog, 'Insert link');
     expect(readQueries(api, item.form)).toEqual([query, query]);
     expect(linksOf(editor)).toEqual([[after, 'Two']]);
     expect(bodyText(editor)).toBe('One Two Three');
@@ -296,7 +296,7 @@ test.each([
     URL: URL_A,
     'Link description': 'Old',
   });
-  await submitDialog(dialog);
+  await submitDialog(dialog, 'Insert link');
   expect(readQueries(api, EXTERNAL_ITEM.form)).toEqual([[], []]);
   expect(linksOf(editor)).toEqual([[{ href: URL_B, title: 'Old' }, 'Two']]);
 });

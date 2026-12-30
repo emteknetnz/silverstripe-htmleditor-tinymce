@@ -22,5 +22,6 @@
   "TinyMCE.LINKLABEL_PAGE": "Page on this site",
   "TinyMCE.MEDIA": "Media",
   "TinyMCE.REMOVE_LINK": "Remove link",
-  "TinyMCE.UNKNOWN_LINK_TYPE": "The editor does not know the link type \"{type}\"."
+  "TinyMCE.UNKNOWN_LINK_TYPE": "The editor does not know the link type \"{type}\".",
+  "TinyMCE.UPDATE_LINK": "Update link"
 }

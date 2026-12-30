@@ -102,7 +102,7 @@ export type FieldOptions = {
   isInModal?: boolean;
 };
 
-const Field = ({ data }: { data: Record<string, unknown> }) => {
+export const Field = ({ data }: { data: Record<string, unknown> }) => {
   const field = useField('Content');
   return (
     <FormFieldHolder id={FIELD_ID} title="Content" description={null} message={field.error}>

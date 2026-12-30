@@ -187,9 +187,9 @@ export const findDialog = (title: string) =>
   screen.findByRole('dialog', { name: title }, { timeout: 100 });
 
 /** The dialog, once its form is there */
-export const findLoadedDialog = async (title: string) => {
+export const findLoadedDialog = async (title: string, submitLabel = 'Insert link') => {
   const dialog = await findDialog(title);
-  await within(dialog).findByRole('button', { name: 'Insert link' }, { timeout: 100 });
+  await within(dialog).findByRole('button', { name: submitLabel }, { timeout: 100 });
   return dialog;
 };
 

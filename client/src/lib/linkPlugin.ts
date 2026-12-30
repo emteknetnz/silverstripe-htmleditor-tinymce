@@ -3,7 +3,10 @@ import type { Editor, TinyMCE } from 'tinymce';
 import { findLink, readLinkElement, removeLink } from './linkElement';
 
 export type LinkMenuItem = { name: string; title: string; form: string };
-export type LinkTools = { menu: LinkMenuItem[]; openDialog: (item: LinkMenuItem) => void };
+export type LinkTools = {
+  menu: LinkMenuItem[];
+  openDialog: (item: LinkMenuItem, isEdit?: boolean) => void;
+};
 
 // The plugin is one for the page, so what belongs to one editor is kept here
 const toolsOf = new WeakMap<Editor, LinkTools>();
@@ -48,7 +51,7 @@ const addLinkToolbars = (editor: Editor): void => {
       const link = findLink(editor);
       const item = link ? findItem(editor, link) : undefined;
       if (item) {
-        toolsOf.get(editor)?.openDialog(item);
+        toolsOf.get(editor)?.openDialog(item, true);
       }
     },
   });

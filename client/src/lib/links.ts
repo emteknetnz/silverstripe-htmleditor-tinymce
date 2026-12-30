@@ -21,23 +21,65 @@ const withHash = (anchor: unknown): string => {
 
 const pageHref = (values: LinkValues) => `[sitetree_link,id=${toText(values.PageID)}]`;
 
-const HREFS: Record<string, (values: LinkValues) => string> = {
+const isSubject = (parameter: string) => parameter.split('=', 1)[0]?.toLowerCase() === 'subject';
+
+const decode = (text: string): string => {
+  try {
+    return decodeURIComponent(text);
+  } catch {
+    return text;
+  }
+};
+
+/** The parts of what follows `mailto:`, with each parameter as it is written */
+const splitEmail = (text: string) => {
+  const [address = '', ...rest] = text.split('?');
+  const query = rest.join('?');
+  return { address, parameters: query === '' ? [] : query.split('&') };
+};
+
+const readSubject = (parameters: string[]) =>
+  decode(parameters.find(isSubject)?.slice('subject='.length) ?? '');
+
+/** The current parameters with the subject of the form in the place of the old one */
+const setSubject = (parameters: string[], subject: string) => {
+  // An unchanged subject keeps its encoding
+  if (subject !== '' && subject === readSubject(parameters)) {
+    return parameters;
+  }
+  const others = parameters.filter((parameter) => !isSubject(parameter));
+  if (subject !== '') {
+    const index = parameters.findIndex(isSubject);
+    const name = parameters[index]?.split('=', 1)[0] ?? 'subject';
+    const added = `${name}=${encodeURIComponent(subject)}`;
+    others.splice(index === -1 ? others.length : index, 0, added);
+  }
+  return others;
+};
+
+type BuildHref = (values: LinkValues, currentHref: string | null) => string;
+
+const HREFS: Record<string, BuildHref> = {
   internal: pageHref,
   anchor: (values) => `${pageHref(values)}${withHash(values.Anchor)}`,
   external: (values) => `${toText(values.Link)}${withHash(values.Anchor)}`,
-  email: (values) => {
-    const subject = toText(values.Subject);
-    const query = subject === '' ? '' : `?subject=${encodeURIComponent(subject)}`;
+  email: (values, currentHref) => {
+    const current = currentHref?.startsWith('mailto:')
+      ? splitEmail(currentHref.slice('mailto:'.length)).parameters
+      : [];
+    const parameters = setSubject(current, toText(values.Subject));
+    const query = parameters.length === 0 ? '' : `?${parameters.join('&')}`;
     return `mailto:${toText(values.Link).replace(/^mailto:/, '')}${query}`;
   },
   phone: (values) => `tel:${toText(values.Link).replace(/^tel:/, '')}`,
 };
 
-/** Throws for a type that is not in the table. currentRel is the rel of the link being edited */
+/** Throws for a type that is not in the table. The current values are of the link being edited */
 export const buildLinkAttributes = (
   type: string,
   values: LinkValues,
   currentRel: string | null = null,
+  currentHref: string | null = null,
 ): LinkAttributes => {
   const buildHref = Object.hasOwn(HREFS, type) ? HREFS[type] : undefined;
   if (!buildHref) {
@@ -50,34 +92,18 @@ export const buildLinkAttributes = (
     .filter((word) => word !== '' && !WINDOW_WORDS.includes(word));
   const rel = [...words, ...(isBlank ? WINDOW_WORDS : [])].join(' ');
   return {
-    href: buildHref(values),
+    href: buildHref(values, currentHref),
     title: toText(values.Description) || null,
     target: isBlank ? '_blank' : null,
     rel: rel || null,
   };
 };
 
-const decode = (text: string): string => {
-  try {
-    return decodeURIComponent(text);
-  } catch {
-    return text;
-  }
-};
-
-const readEmail = (address: string, title: string) => {
-  const [link = '', ...query] = address.split('?');
-  const subject = query
-    .join('?')
-    .split('&')
-    .find((part) => part.startsWith('subject='));
+const readEmail = (text: string, title: string) => {
+  const { address, parameters } = splitEmail(text);
   return {
     type: 'email',
-    values: {
-      Link: link,
-      Subject: subject === undefined ? '' : decode(subject.slice('subject='.length)),
-      Description: title,
-    },
+    values: { Link: address, Subject: readSubject(parameters), Description: title },
   };
 };
 

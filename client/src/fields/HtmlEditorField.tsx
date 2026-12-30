@@ -76,7 +76,8 @@ const HtmlEditorField = (props: FieldProps) => {
       editorRef.current = editor;
       setLinkTools(editor, {
         menu: readLinkMenu(propsRef.current.data),
-        openDialog: (item) => void openLinkDialog(editor, item, propsRef.current.record),
+        openDialog: (item, isEdit) =>
+          void openLinkDialog(editor, item, propsRef.current.record, isEdit),
       });
       bindingRef.current = bindEditorValue(
         editor,
