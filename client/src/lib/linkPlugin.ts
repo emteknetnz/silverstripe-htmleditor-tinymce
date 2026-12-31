@@ -1,8 +1,8 @@
-import { _t } from '@silverstripe/admin';
+import { _t, type LinkMenu } from '@silverstripe/admin';
 import type { Editor, TinyMCE } from 'tinymce';
 import { findLink, readLinkElement, removeLink } from './linkElement';
 
-export type LinkMenuItem = { name: string; title: string; form: string };
+export type LinkMenuItem = LinkMenu[number];
 export type LinkTools = {
   menu: LinkMenuItem[];
   openDialog: (item: LinkMenuItem, isEdit?: boolean) => void;
