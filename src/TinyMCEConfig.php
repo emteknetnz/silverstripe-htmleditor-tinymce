@@ -6,6 +6,7 @@ use Exception;
 use SilverStripe\Assets\Folder;
 use SilverStripe\Control\Controller;
 use SilverStripe\Control\Director;
+use SilverStripe\Core\Config\Config;
 use SilverStripe\Core\Extensible;
 use SilverStripe\Core\Manifest\ModuleLoader;
 use SilverStripe\Core\Manifest\ModuleResource;
@@ -19,6 +20,7 @@ use SilverStripe\i18n\i18nEntityProvider;
 use SilverStripe\View\Requirements;
 use SilverStripe\View\SSViewer;
 use SilverStripe\View\ThemeResourceLoader;
+use SilverStripe\Security\Permission;
 
 /**
  * Default configuration for HTMLEditor specific to tinymce
@@ -1041,13 +1043,32 @@ class TinyMCEConfig extends HTMLEditorConfig implements i18nEntityProvider
     {
         $data = parent::getConfigSchemaData();
         $data['linkMenu'] = $this->getLinkMenu();
+        // No key at all with no dialog, because an empty array is a JSON list
+        if ($this->canChooseFiles()) {
+            $data['insertDialogs'] = ['media' => 'SilverStripe\\AssetAdmin\\Forms\\InsertMediaFormFactory'];
+            // Both forms of the dialog are 404 while embeds are off
+            $embedForm = 'SilverStripe\\AssetAdmin\\Forms\\RemoteFileFormFactory';
+            if (Config::inst()->get($embedForm, 'enabled')) {
+                $data['insertDialogs']['embed'] = $embedForm;
+            }
+        }
         return $data;
+    }
+
+    /**
+     * Whether the current user can use the dialogs that put a file of the Files section into the content
+     */
+    private function canChooseFiles(): bool
+    {
+        // The gallery and the forms of the dialogs need the code of the Files section
+        $hasAssetAdmin = ModuleLoader::inst()->getManifest()->moduleExists('silverstripe/asset-admin');
+        return $hasAssetAdmin && Permission::check('CMS_ACCESS_AssetAdmin');
     }
 
     /**
      * The entries of the editor's link menu, in order. An extension changes them with updateLinkMenu().
      *
-     * @return array<int, array{name: string, title: string, form: string}>
+     * @return array<int, array{name: string, title: string, form?: string, component?: string}>
      */
     public function getLinkMenu(): array
     {
@@ -1083,6 +1104,13 @@ class TinyMCEConfig extends HTMLEditorConfig implements i18nEntityProvider
             'title' => _t(__CLASS__ . '.LINK_PHONE', 'Link to phone number'),
             'form' => 'editor-phone-link',
         ];
+        if ($this->canChooseFiles()) {
+            $items[] = [
+                'name' => 'file',
+                'title' => _t(__CLASS__ . '.LINK_FILE', 'Link to a file'),
+                'component' => 'SilverStripe\\AssetAdmin\\Forms\\FileLinkFormFactory',
+            ];
+        }
         $this->extend('updateLinkMenu', $items);
         return $items;
     }

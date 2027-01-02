@@ -1,11 +1,14 @@
 /* eslint-disable jsx-a11y/control-has-associated-label -- the field holder labels this control through its id */
-import { _t, type FieldProps } from '@silverstripe/admin';
+import { _t, resolveComponent, type FieldProps } from '@silverstripe/admin';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Editor, RawEditorOptions } from 'tinymce';
 import { bindEditorValue } from '../lib/bindEditorValue';
+import { registerEmbedPlugin, setEmbedTools } from '../lib/embedPlugin';
 import { registerLinkPlugin, setLinkTools, type LinkMenuItem } from '../lib/linkPlugin';
 import { loadTinyMce } from '../lib/loadTinyMce';
+import { registerMediaPlugin, setMediaTools } from '../lib/mediaPlugin';
 import { openLinkDialog } from '../lib/openLinkDialog';
+import { registerShortcodePlugin } from '../lib/shortcodes/shortcodePlugin';
 
 type Config = Record<string, unknown> & { baseURL: string };
 
@@ -30,15 +33,29 @@ const isLinkMenuItem = (value: unknown): value is LinkMenuItem =>
   isObject(value) &&
   typeof value.name === 'string' &&
   typeof value.title === 'string' &&
-  typeof value.form === 'string';
+  (typeof value.form === 'string'
+    ? value.component === undefined
+    : // The module that holds the component may not be installed
+      typeof value.component === 'string' && resolveComponent(value.component) !== null);
 
 const readLinkMenu = (data: FieldProps['data']): LinkMenuItem[] =>
   Array.isArray(data.linkMenu) ? data.linkMenu.filter(isLinkMenuItem) : [];
 
-/** The `plugins` option of the server with `sslink` added */
-const addLinkPlugin = (plugins: unknown): string[] => {
+/** A dialog of an image or an embed, or null when the server names none or its module is not installed */
+const readInsertDialog = (data: FieldProps['data'], key: 'media' | 'embed') => {
+  const dialogs = data.insertDialogs;
+  const name = isObject(dialogs) ? dialogs[key] : undefined;
+  return typeof name === 'string' ? resolveComponent(name) : null;
+};
+
+/** The `upload_folder_id` option of the editor, where a dialog's gallery opens. 0 is the top level */
+const readFolderId = (config: Config): number => Number(config.upload_folder_id) || 0;
+
+/** The `plugins` option of the server with the plugins of this module added */
+const addPlugins = (plugins: unknown): string[] => {
   const names = typeof plugins === 'string' ? plugins.split(/[\s,]+/) : plugins;
-  return [...(Array.isArray(names) ? names.map(String).filter(Boolean) : []), 'sslink'];
+  const given = Array.isArray(names) ? names.map(String).filter(Boolean) : [];
+  return [...given, 'sslink', 'ssshortcodes', 'ssmedia', 'ssembed'];
 };
 
 const setOrRemove = (element: Element, name: string, value: string | undefined) => {
@@ -77,8 +94,16 @@ const HtmlEditorField = (props: FieldProps) => {
       setLinkTools(editor, {
         menu: readLinkMenu(propsRef.current.data),
         openDialog: (item, isEdit) =>
-          void openLinkDialog(editor, item, propsRef.current.record, isEdit),
+          void openLinkDialog(editor, item, propsRef.current.record, isEdit, readFolderId(config)),
       });
+      const mediaDialog = readInsertDialog(propsRef.current.data, 'media');
+      if (mediaDialog) {
+        setMediaTools(editor, { Component: mediaDialog, folderId: readFolderId(config) });
+      }
+      const embedDialog = readInsertDialog(propsRef.current.data, 'embed');
+      if (embedDialog) {
+        setEmbedTools(editor, { Component: embedDialog, folderId: readFolderId(config) });
+      }
       bindingRef.current = bindEditorValue(
         editor,
         () => propsRef.current.value,
@@ -100,7 +125,7 @@ const HtmlEditorField = (props: FieldProps) => {
         const { title, readOnly: isReadOnly, disabled: isDisabled } = propsRef.current;
         const options: RawEditorOptions = { ...config, target: textarea, setup };
         delete options.selector;
-        options.plugins = addLinkPlugin(config.plugins);
+        options.plugins = addPlugins(config.plugins);
         const rowHeight = config.row_height;
         if (typeof rowHeight === 'string' || typeof rowHeight === 'number') {
           options.height = rowHeight;
@@ -112,6 +137,9 @@ const HtmlEditorField = (props: FieldProps) => {
           options.iframe_aria_text = title;
         }
         registerLinkPlugin(tinymce);
+        registerShortcodePlugin(tinymce);
+        registerMediaPlugin(tinymce);
+        registerEmbedPlugin(tinymce);
         await tinymce.init(options);
       })
       .catch(() => {

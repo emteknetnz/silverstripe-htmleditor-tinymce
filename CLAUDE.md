@@ -8,7 +8,7 @@ This module is the rich text editor integration. It is part of the Silverstripe 
 
 ## Old code that remains
 
-No `.js`, `.jsx` or `.scss` file is left in `client/src/`. `_config.php` still puts the `ssmedia` and `ssembed` buttons in the toolbar and the context menu when `silverstripe/asset-admin` is installed, and no client plugin adds them until E6. `client/lang/*.js` are the translation files generated from `client/lang/src/`.
+No `.js`, `.jsx` or `.scss` file is left in `client/src/`. `_config.php` puts the `ssmedia` and `ssembed` buttons in the toolbar and the context menu when `silverstripe/asset-admin` is installed, and the plugins of the same names in `client/src/lib/` add them. `client/lang/*.js` are the translation files generated from `client/lang/src/`.
 
 ## Skills
 

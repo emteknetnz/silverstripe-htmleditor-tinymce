@@ -1,6 +1,7 @@
 import { _t, type LinkMenu } from '@silverstripe/admin';
 import type { Editor, TinyMCE } from 'tinymce';
 import { findLink, readLinkElement, removeLink } from './linkElement';
+import { isPicture } from './pictureElement';
 
 export type LinkMenuItem = LinkMenu[number];
 export type LinkTools = {
@@ -62,7 +63,15 @@ const addLinkToolbars = (editor: Editor): void => {
   // Two toolbars, because the buttons of one toolbar are fixed. At most one fits a link
   const addToolbar = (name: string, items: string, hasEdit: boolean) =>
     editor.ui.registry.addContextToolbar(name, {
-      predicate: (node) => node === findLink(editor) && Boolean(findItem(editor, node)) === hasEdit,
+      // A picture in the link too, because its own toolbar keeps TinyMCE from looking above it
+      predicate: (node) => {
+        const link = findLink(editor);
+        return (
+          link !== null &&
+          (node === link || (isPicture(node) && link.contains(node))) &&
+          Boolean(findItem(editor, link)) === hasEdit
+        );
+      },
       items,
       position: 'node',
       scope: 'node',

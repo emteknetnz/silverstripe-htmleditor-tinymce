@@ -6,3 +6,54 @@ body.mce-content-body a.ss-broken {
   padding: 1px;
   text-decoration: underline;
 }
+
+/* stylelint-disable selector-class-pattern -- the classes of stored content */
+body.mce-content-body .leftAlone,
+body.mce-content-body .center,
+body.mce-content-body .rightAlone {
+  display: block;
+  margin: 0.5em auto 0.5em 0;
+}
+
+body.mce-content-body .center {
+  margin-left: auto;
+}
+
+body.mce-content-body .rightAlone {
+  margin-right: 0;
+  margin-left: auto;
+}
+
+body.mce-content-body .left {
+  float: left;
+  margin: 0.5em 1em 0.5em 0;
+}
+
+body.mce-content-body .right {
+  float: right;
+  margin: 0.5em 0 0.5em 1em;
+}
+
+body.mce-content-body .captionImage {
+  max-width: 100%;
+}
+
+body.mce-content-body p.caption {
+  color: #4f5861;
+  font-size: 0.875em;
+}
+
+body.mce-content-body div[data-shortcode='embed'] {
+  width: fit-content;
+  min-width: 10em;
+  min-height: 3em;
+  padding: 4px;
+  border: 1px dashed #8a94a3;
+}
+
+/* An embed with no thumbnail has a picture to click */
+body.mce-content-body div[data-shortcode='embed'] img.placeholder:not([src]) {
+  display: block;
+  min-width: 10em;
+  min-height: 3em;
+}

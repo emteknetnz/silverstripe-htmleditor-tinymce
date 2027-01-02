@@ -4,6 +4,7 @@ en:
     LINK_ANCHOR: 'Anchor on a page'
     LINK_EMAIL: 'Link to email address'
     LINK_EXTERNAL: 'Link to external URL'
+    LINK_FILE: 'Link to a file'
     LINK_INTERNAL: 'Page on this site'
     LINK_PHONE: 'Link to phone number'
     ORIGINAL: Original

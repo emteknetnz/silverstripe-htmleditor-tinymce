@@ -231,7 +231,7 @@ test('readLink keeps a subject that cannot be decoded', () => {
   expect(readLink({ href, title: null, target: null })).toEqual(email('100%'));
 });
 
-test.each(['[file_link,id=3]', '[file_link id=3]', '[file_link,id=3]#x'])(
+test.each(['[image,id=3]', '[member_link id=3]', '[chapter,id=3]#x'])(
   'readLink gives no type for %s',
   (href) => {
     expect(readLink({ href, title: null, target: null })).toBeNull();

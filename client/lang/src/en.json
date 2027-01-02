@@ -9,6 +9,7 @@
   "TinyMCE.INSERT_FROM_FILES": "Insert from Files",
   "TinyMCE.INSERT_LINK": "Insert link",
   "TinyMCE.INSERT_LINK_WITH_SHORTCUT": "Insert link {shortcut}",
+  "TinyMCE.INSERT_MEDIA_FROM_WEB": "Insert new media from the web",
   "TinyMCE.INSERT_VIA_URL": "Insert media via URL",
   "TinyMCE.LINK_ANCHOR": "Link to an anchor on a page",
   "TinyMCE.LINK_EMAIL": "Insert email link",
@@ -21,6 +22,7 @@
   "TinyMCE.LINKLABEL_FILE": "Link to a file",
   "TinyMCE.LINKLABEL_PAGE": "Page on this site",
   "TinyMCE.MEDIA": "Media",
+  "TinyMCE.MEDIA_FROM_WEB": "Media from the web",
   "TinyMCE.REMOVE_LINK": "Remove link",
   "TinyMCE.UNKNOWN_LINK_TYPE": "The editor does not know the link type \"{type}\".",
   "TinyMCE.UPDATE_LINK": "Update link"

@@ -4,7 +4,9 @@ import { createDom, FakeSelection, type Attributes } from './fakeSelection';
 
 export type { MenuItem } from './fakeRegistry';
 
-type Listener = (event: { type: string }) => void;
+type EditorEvent = { type: string; content?: string };
+
+type Listener = (event: EditorEvent) => void;
 
 export type FakeOptions = Record<string, unknown> & { setup?: (editor: FakeEditor) => void };
 
@@ -53,7 +55,7 @@ export class FakeEditor {
         return;
       }
       this.levelIndex -= 1;
-      this.html = this.levels[this.levelIndex] ?? '';
+      this.html = this.beforeSetContent(this.levels[this.levelIndex] ?? '', 'raw');
       this.dispatch('undo');
     },
   };
@@ -162,9 +164,15 @@ export class FakeEditor {
     this.addLevel();
   }
 
+  /** The content that the listeners of `BeforeSetContent` leave */
+  private beforeSetContent(content: string, format: string, args: object = {}): string {
+    return this.dispatch('BeforeSetContent', { ...args, format, content }).content ?? '';
+  }
+
   insertContent(html: string) {
     this.requireEditor('insertContent()');
-    this.change(() => this.fakeSelection.setContent(html));
+    const content = this.beforeSetContent(html, 'html', { selection: true });
+    this.change(() => this.fakeSelection.insertContent(content));
   }
 
   private insertLink(attributes: Attributes) {
@@ -197,6 +205,19 @@ export class FakeEditor {
 
   execCommand(name: string, ui = false, value?: unknown) {
     this.requireEditor('execCommand()');
+    let isPrevented = false;
+    this.dispatch('BeforeExecCommand', {
+      command: name,
+      ui,
+      value,
+      preventDefault: () => {
+        isPrevented = true;
+      },
+      isDefaultPrevented: () => isPrevented,
+    });
+    if (isPrevented) {
+      return false;
+    }
     const command = this.commands.get(name.toLowerCase());
     if (command) {
       command(ui, value);
@@ -243,7 +264,7 @@ export class FakeEditor {
 
   dispatch(name: string, args: object = {}) {
     const type = name.toLowerCase();
-    const event = { ...args, type };
+    const event: EditorEvent = { ...args, type };
     (this.listeners.get(type) ?? []).forEach((listener) => listener(event));
     return event;
   }
@@ -252,15 +273,25 @@ export class FakeEditor {
     return this.dispatch(name, args);
   }
 
-  getContent(): string {
+  private read(format: string): string {
+    if (format === 'raw') {
+      return this.html;
+    }
+    if (format === 'text') {
+      return this.getBody()?.textContent ?? '';
+    }
     return rewrite(this.html);
   }
 
-  setContent(html: string): string {
+  getContent({ format = 'html' }: { format?: string } = {}): string {
+    return this.dispatch('GetContent', { format, content: this.read(format) }).content ?? '';
+  }
+
+  setContent(html: string, { format = 'html' }: { format?: string } = {}): string {
     if (this.removed) {
       throw new Error('setContent() was called on a removed editor');
     }
-    this.html = html;
+    this.html = this.beforeSetContent(html, format);
     this.setCalls.push(html);
     this.dispatch('SetContent', { content: html });
     return html;
@@ -278,7 +309,7 @@ export class FakeEditor {
   start() {
     const initial = this.target.value;
     this.buildElements();
-    this.html = initial;
+    this.html = this.beforeSetContent(initial, 'html');
     this.levels = [this.html];
     this.dispatch('SetContent', { content: initial });
     this.initialized = true;

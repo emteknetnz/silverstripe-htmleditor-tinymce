@@ -112,9 +112,21 @@ test('the toolbar button and the context menu item hold the menu of their editor
 });
 
 test.each([
-  { name: 'no plugins', plugins: undefined, names: ['sslink'] },
-  { name: 'a string of plugins', plugins: 'lists code', names: ['lists', 'code', 'sslink'] },
-  { name: 'a list of plugins', plugins: ['lists', 'code'], names: ['lists', 'code', 'sslink'] },
+  {
+    name: 'no plugins',
+    plugins: undefined,
+    names: ['sslink', 'ssshortcodes', 'ssmedia', 'ssembed'],
+  },
+  {
+    name: 'a string of plugins',
+    plugins: 'lists code',
+    names: ['lists', 'code', 'sslink', 'ssshortcodes', 'ssmedia', 'ssembed'],
+  },
+  {
+    name: 'a list of plugins',
+    plugins: ['lists', 'code'],
+    names: ['lists', 'code', 'sslink', 'ssshortcodes', 'ssmedia', 'ssembed'],
+  },
 ])('the field lists sslink with $name from the server', async ({ plugins, names }) => {
   const data = makeData({ ...CONFIG, plugins }, ITEMS);
   render(fieldElement(makeProps({ data })));
@@ -131,7 +143,12 @@ test('a field that mounts again has its own link menu again', async () => {
   render(fieldElement(makeProps({ data: makeData(CONFIG, [PHONE_ITEM]) })));
   const second = await startEditor();
   expect(summarise(buttonEntries(second))).toEqual(menuItems(PHONE_ITEM.title));
-  expect(add).toHaveBeenCalledTimes(1);
+  expect(add.mock.calls.map(([name]) => name)).toEqual([
+    'sslink',
+    'ssshortcodes',
+    'ssmedia',
+    'ssembed',
+  ]);
 });
 
 test('a plain text area registers no link plugin', async () => {

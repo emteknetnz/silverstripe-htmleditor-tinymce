@@ -24,10 +24,14 @@ import { ANCHOR_ITEM, INTERNAL_ITEM } from './pageLinkHarness';
 
 export const ALL_ITEMS = [INTERNAL_ITEM, EXTERNAL_ITEM, ANCHOR_ITEM, EMAIL_ITEM, PHONE_ITEM];
 
-export const renderContent = async (value: string, items: object[] = ALL_ITEMS) => {
+export const renderContent = async (
+  value: string,
+  items: object[] = ALL_ITEMS,
+  config: object = CONFIG,
+) => {
   renderShell();
   const onChange = vi.fn();
-  const data = makeData(CONFIG, items);
+  const data = makeData(config, items);
   render(fieldElement(makeProps({ record: 'cms/pages/6', value, onChange, data })));
   const editor = await startEditor();
   return { editor, onChange };
